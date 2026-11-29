@@ -1,0 +1,5 @@
+!runs/
+*.ply
+*.glb
+*.npz
+frames/

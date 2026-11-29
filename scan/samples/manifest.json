@@ -1,0 +1,31 @@
+{
+ "samples": [
+  {
+   "id": "chair-1",
+   "title": "Armchair (Objectron chair/batch-24/14)",
+   "video": "chair-1/video.mp4",
+   "thumb": "chair-1/thumb.jpg",
+   "gt_dims_cm": {"w": 86.0, "d": 70.0, "h": 81.0},
+   "source": "Google Objectron (C-UDA 1.0), sequence chair/batch-24/14",
+   "notes": "Beige fabric tub armchair on a light showroom floor, other furniture far in the background. Phone arcs about 70 deg around the front at 0.7-1.0 m. 8.5 s, 540x720 @ 30 fps (downscaled from 1440x1920 portrait, no audio). GT = human-annotated 3D box from the Objectron annotation (scale 0.86 x 0.81 x 0.70 m, box y axis vertical); W x D x H = 86 x 70 x 81 cm. Cross-check: the tag says IKEA TULLSTA, whose spec is 79 x 69 x 78 cm, so the annotated box is 1-7 cm loose. Details in chair-1/gt.json."
+  },
+  {
+   "id": "chair-2",
+   "title": "Bar chair (Objectron chair/batch-7/10)",
+   "video": "chair-2/video.mp4",
+   "thumb": "chair-2/thumb.jpg",
+   "gt_dims_cm": {"w": 51.0, "d": 47.0, "h": 102.0},
+   "source": "Google Objectron (C-UDA 1.0), sequence chair/batch-7/10",
+   "notes": "Red slip-covered bar-height chair alone in a room (orange wall, wooden floor) - the cleanest scene. Phone arcs about 134 deg at 0.8-1.1 m. 8.1 s, 540x720 @ 30 fps (downscaled from 1440x1920 portrait, no audio). GT scale 0.47 x 1.02 x 0.51 m, box y axis vertical; W x D x H = 51 x 47 x 102 cm. Details in chair-2/gt.json."
+  },
+  {
+   "id": "chair-3",
+   "title": "Wooden chair (Objectron chair/batch-13/44)",
+   "video": "chair-3/video.mp4",
+   "thumb": "chair-3/thumb.jpg",
+   "gt_dims_cm": {"w": 49.0, "d": 47.0, "h": 71.0},
+   "source": "Google Objectron (C-UDA 1.0), sequence chair/batch-13/44",
+   "notes": "Dark wooden T-back chair with a round upholstered seat on a white showroom floor; thin legs and backrest (harder for reconstruction). Phone arcs about 86 deg at 0.6-0.8 m. 9.9 s, 540x720 @ 30 fps (downscaled from 1440x1920 portrait, no audio). GT scale 0.47 x 0.71 x 0.49 m, box y axis vertical; W x D x H = 49 x 47 x 71 cm. Details in chair-3/gt.json."
+  }
+ ]
+}

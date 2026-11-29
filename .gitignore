@@ -1,0 +1,84 @@
+# Gradle / Android build output
+.gradle/
+build/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+captures/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+# OS junk
+Thumbs.db
+desktop.ini
+.DS_Store
+# Secrets and signing material
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+# Machine-specific local configuration (copy the *.example.* files)
+CLAUDE.local.md
+.claude/settings.local.json
+*.local.cmd
+*.local.sh
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+# Scan server runtime data (lives in the runtime folder, never in git)
+scan/models/
+scan/runs/
+scan/logs/
+scan/tmp/
+scan/third_party/
+models/**/*.pt
+models/**/*.pth
+models/**/*.safetensors
+models/**/*.ckpt
+models/**/*.onnx
+models/**/*.bin
+*.safetensors
+*.ckpt
+*.pth
+*.onnx
+# Large generated 3D outputs (the viewer falls back to frames/preview without them)
+scan/fallback/runs/**/*.ply
+scan/fallback/runs/**/*.glb
+# Videos and captures: only the three tracked Objectron samples are kept
+*.mp4
+*.mov
+*.MOV
+*.webm
+*.3gp
+*.mkv
+!scan/samples/chair-1/video.mp4
+!scan/samples/chair-2/video.mp4
+!scan/samples/chair-3/video.mp4
+scan/samples/eval.md
+# Pulled device data (large, personal)
+validation/pulled/
+# Harness progress markers, logs
+*.reported
+*.log
+# Local-only folders: course material, poster work, agent task briefs and logs
+sources/
+poster/
+tasks/

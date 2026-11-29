@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Armchair silhouette with a measuring bracket -->
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M30,44 h48 v26 h-48 z" />
+    <path
+        android:fillColor="#FFD27A"
+        android:pathData="M24,50 h8 v24 h-8 z M76,50 h8 v24 h-8 z" />
+    <path
+        android:fillColor="#F5A623"
+        android:pathData="M28,74 h6 v8 h-6 z M74,74 h6 v8 h-6 z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:fillColor="#00000000"
+        android:pathData="M20,32 h68 M20,28 v8 M88,28 v8" />
+</vector>

@@ -1,0 +1,132 @@
+{
+ "source": "Google Objectron (CC-BY 4.0), https://github.com/google-research-datasets/Objectron",
+ "sequence": "chair/batch-24/14",
+ "video_url": "https://storage.googleapis.com/objectron/videos/chair/batch-24/14/video.MOV",
+ "annotation_url": "https://storage.googleapis.com/objectron/annotations/chair/batch-24/14.pbdata",
+ "world_up": [
+  0,
+  1,
+  0
+ ],
+ "n_objects": 1,
+ "object_index": 0,
+ "object": {
+  "id": 0,
+  "category": "chair",
+  "type": 1,
+  "scale_m": [
+   0.86,
+   0.81,
+   0.7
+  ],
+  "rotation": [
+   [
+    0.453596,
+    -0.0,
+    -0.891207
+   ],
+   [
+    0.0,
+    1.0,
+    -0.0
+   ],
+   [
+    0.891207,
+    0.0,
+    0.453596
+   ]
+  ],
+  "translation_m": [
+   2050.62329,
+   -1739.151,
+   -2861.96729
+  ],
+  "axis_alignment_with_up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "vertical_axis": {
+   "index": 1,
+   "name": "y",
+   "tilt_deg": 0.0
+  },
+  "dims_axis_map": {
+   "w": "x",
+   "d": "z",
+   "h": "y"
+  },
+  "dims_cm": {
+   "w": 86.0,
+   "d": 70.0,
+   "h": 81.0
+  }
+ },
+ "dims_cm": {
+  "w": 86.0,
+  "d": 70.0,
+  "h": 81.0
+ },
+ "manufacturer_spec": {
+  "product": "IKEA TULLSTA armchair (name visible on the price tag in the video)",
+  "dims_cm": {
+   "w": 79.0,
+   "d": 69.0,
+   "h": 78.0
+  },
+  "source": "IKEA product pages, e.g. https://www.ikea.com/au/en/catalog/products/S39272721 (regional listings vary by about 1 cm: depth 69-70, height 77-78)",
+  "note": "The Objectron box (86 x 70 x 81 cm) is 1-7 cm larger than the spec: human-annotated boxes are somewhat loose. gt_dims_cm in manifest.json keeps the Objectron box for consistency across samples; use this spec as a second reference."
+ },
+ "visibility": {
+  "mean": 0.0,
+  "frac_frames_visible_gt_0.5": 0.0,
+  "n_frames": 255
+ },
+ "camera": {
+  "n_frames": 255,
+  "angular_span_deg": 70.6,
+  "horizontal_distance_m": [
+   0.69,
+   1.02
+  ],
+  "camera_height_above_box_centre_m": [
+   0.84,
+   0.92
+  ],
+  "path_length_m": 1.87,
+  "mean_plane_normal_world": [
+   0.0,
+   1.0,
+   -0.0
+  ]
+ },
+ "checks": {
+  "keypoints_vs_box": {
+   "n_frames_checked": 255,
+   "max_abs_err_m": 0.0007,
+   "median_abs_err_m": 0.00038
+  }
+ },
+ "derivation": "h = Object.scale along the box axis most aligned with ARKit world +y (gravity up); w = longer of the remaining two axes, d = shorter. Box corners = rotation @ (scale * unit_corner) + translation, verified against the per-frame camera-space keypoints (see checks).",
+ "all_objects": [
+  {
+   "id": 0,
+   "category": "chair",
+   "scale_m": [
+    0.86,
+    0.81,
+    0.7
+   ],
+   "dims_cm": {
+    "w": 86.0,
+    "d": 70.0,
+    "h": 81.0
+   },
+   "visibility": {
+    "mean": 0.0,
+    "frac_frames_visible_gt_0.5": 0.0,
+    "n_frames": 255
+   }
+  }
+ ]
+}

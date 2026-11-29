@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>EiT Furniture Scan (group 7)</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b2; --acc:#4f8cff; --ok:#3ddc84; --warn:#ffb648; --err:#ff5c5c; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  header { padding:14px 16px 6px; display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  h1 { font-size:20px; margin:0; }
+  header .sub { color:var(--muted); font-size:13px; }
+  main { padding:0 12px 60px; max-width:980px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
+  .card h2 { font-size:15px; margin:0 0 10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; padding:14px 18px; font-size:17px; font-weight:600; color:#fff; background:var(--acc); cursor:pointer; text-decoration:none; }
+  .btn.big { width:100%; padding:20px; font-size:22px; }
+  .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--fg); font-weight:500; font-size:15px; padding:10px 14px; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  input[type=number], input[type=text] { background:#0c0e12; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:16px; width:100%; }
+  label.field { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
+  .hidden { display:none !important; }
+  .vis-hidden { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+  .progress { height:10px; background:#0c0e12; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .progress > div { height:100%; width:0; background:var(--acc); transition:width .3s; }
+  .stage { display:flex; align-items:center; gap:10px; margin-top:10px; }
+  .spinner { width:18px; height:18px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .dims { font-size:34px; font-weight:800; letter-spacing:-.01em; margin:4px 0 2px; }
+  .dims small { font-size:16px; color:var(--muted); font-weight:500; }
+  .dimrow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .dimrow div { background:#0c0e12; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .dimrow b { font-size:22px; display:block; }
+  .dimrow span { color:var(--muted); font-size:12px; }
+  .err-ok { color:var(--ok); } .err-warn { color:var(--warn); } .err-bad { color:var(--err); }
+  #viewer { width:100%; height:62vh; min-height:320px; border-radius:12px; overflow:hidden; background:#0b0d12; position:relative; touch-action:none; }
+  #viewer canvas { display:block; }
+  .viewer-tools { position:absolute; left:8px; top:8px; display:flex; gap:6px; z-index:2; }
+  .viewer-tools button { font-size:12px; padding:6px 9px; border-radius:8px; border:1px solid var(--line); background:rgba(24,27,34,.85); color:var(--fg); }
+  .muted { color:var(--muted); font-size:13px; }
+  .warn { color:var(--warn); font-size:13px; }
+  .strip { width:100%; border-radius:10px; margin-top:10px; display:block; }
+  .samples { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
+  .sample { background:#0c0e12; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
+  .sample img { width:100%; aspect-ratio:3/4; object-fit:cover; background:#000; }
+  .sample .t { padding:8px 10px 0; font-size:13px; font-weight:600; }
+  .sample .g { padding:0 10px; font-size:12px; color:var(--muted); }
+  .sample button { margin:8px 10px 10px; }
+  .gallery { display:flex; flex-direction:column; gap:6px; }
+  .gitem { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#0c0e12; border:1px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer; }
+  .gitem .l { font-size:14px; } .gitem .r { font-size:13px; color:var(--muted); text-align:right; }
+  .links a { color:var(--acc); margin-right:14px; font-size:14px; }
+  #qrmodal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; z-index:50; padding:20px; text-align:center; }
+  #qrmodal img { width:min(80vw,420px); border-radius:12px; background:#fff; padding:6px; }
+  footer { color:var(--muted); font-size:12px; text-align:center; padding:10px; }
+  code { background:#0c0e12; padding:2px 5px; border-radius:5px; font-size:13px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/" } }
+</script>
+</head>
+<body>
+<header>
+  <div><h1>EiT Furniture Scan <span class="sub">(group 7)</span></h1>
+  <div class="sub">video of a piece of furniture → 3D point cloud → W × D × H</div></div>
+  <div class="row"><a class="btn ghost" id="qrlink" href="#">Show QR for phone</a><span id="health" class="muted">…</span></div>
+</header>
+<main>
+  <section class="card" id="scan">
+    <h2>1 · Scan</h2>
+    <label class="btn big" for="camfile">📷 Scan (record video)</label>
+    <input id="camfile" class="vis-hidden" type="file" accept="video/*" capture="environment">
+    <div class="row" style="margin-top:10px">
+      <label class="btn ghost" for="pickfile">Pick a video or photos…</label>
+      <input id="pickfile" class="vis-hidden" type="file" accept="video/*,image/*" multiple>
+      <span class="muted" id="picked"></span>
+    </div>
+    <label class="field">Known height in cm (optional — overrides the metric scale)
+      <input id="known" type="number" inputmode="decimal" placeholder="e.g. 82">
+    </label>
+    <label class="field">Label (optional)<input id="label" type="text" placeholder="e.g. office chair"></label>
+    <div class="row" style="margin-top:10px"><button class="btn" id="upload" disabled>Upload & reconstruct</button></div>
+    <p class="muted" style="margin:10px 0 0">Tip: walk slowly in an arc of ~90–180° around the object at 0.7–1.5 m, keep the whole object and some floor in frame, 5–12 s.</p>
+  </section>
+
+  <section class="card hidden" id="progress">
+    <h2>2 · Processing</h2>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="stage"><div class="spinner" id="spin"></div><div id="stagetext">uploading…</div></div>
+    <div class="muted" id="jobid"></div>
+  </section>
+
+  <section class="card hidden" id="result">
+    <h2>3 · Result</h2>
+    <div class="dims" id="dims">— × — × — <small>cm</small></div>
+    <div class="muted" id="rmeta"></div>
+    <div class="dimrow" id="dimrow"></div>
+    <div id="gt" class="muted" style="margin-top:8px"></div>
+    <div id="warnings" class="warn"></div>
+    <div id="viewer" style="margin-top:12px">
+      <div class="viewer-tools">
+        <button id="btn-obj">object only</button><button id="btn-fit">re-centre</button>
+      </div>
+    </div>
+    <div class="muted" style="margin-top:6px">drag / one finger: orbit · pinch / wheel: zoom · two fingers: pan</div>
+    <details style="margin-top:8px"><summary class="muted">2D preview (top / front view)</summary><img id="preview" class="strip" alt="top/front preview"></details>
+    <img id="strip" class="strip" alt="input frames">
+    <div class="links" style="margin-top:10px" id="links"></div>
+  </section>
+
+  <section class="card" id="samples">
+    <h2>Try a demo sample</h2>
+    <div class="samples" id="samplelist"><span class="muted">loading…</span></div>
+  </section>
+
+  <section class="card" id="gallery">
+    <h2>Past scans</h2>
+    <div class="gallery" id="gallerylist"><span class="muted">loading…</span></div>
+  </section>
+</main>
+<footer>Depth Anything 3 (any-view + metric) on the laptop GPU · FastAPI · three.js</footer>
+<div id="qrmodal" class="hidden"><img id="qrimg" alt="QR"><div id="qrurl" class="muted"></div><button class="btn ghost" id="qrclose">close</button></div>
+
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const fmt = (x, d = 1) => (x == null || isNaN(x)) ? '—' : Number(x).toFixed(d);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const jobUrl = (id) => '/api/jobs/' + encodeURIComponent(id);
+let files = [];          // selected files
+let currentJob = null;   // job id being polled
+let pollTimer = null;
+let publicUrl = '';      // phone URL from the server (EITSCAN_PUBLIC_URL)
+
+// ------------------------------------------------------------------ health
+async function refreshHealth() {
+  try {
+    const h = await (await fetch('/health')).json();
+    publicUrl = h.public_url || '';
+    $('#health').textContent = h.model_loaded ? `GPU ready · ${h.vram_mb} MB VRAM` : (h.model_error ? 'model error' : 'loading model…');
+    $('#health').style.color = h.model_loaded ? 'var(--ok)' : 'var(--warn)';
+  } catch { $('#health').textContent = 'server offline'; $('#health').style.color = 'var(--err)'; }
+}
+refreshHealth(); setInterval(refreshHealth, 10000);
+
+// ------------------------------------------------------------------ QR
+$('#qrlink').onclick = (e) => {
+  e.preventDefault();
+  const url = publicUrl || (location.protocol === 'https:' ? location.origin + '/' : '');
+  if (url) {
+    $('#qrimg').classList.remove('hidden'); $('#qrimg').src = '/qr.png?url=' + encodeURIComponent(url);
+    $('#qrurl').textContent = url + '  (the phone must reach this address, e.g. be on the same Tailscale network)';
+  } else {
+    $('#qrimg').classList.add('hidden'); $('#qrimg').removeAttribute('src');
+    $('#qrurl').textContent = 'No phone URL configured: set EITSCAN_PUBLIC_URL in scan/config.local.sh (template: scan/config.example.sh) and restart the server.';
+  }
+  $('#qrmodal').classList.remove('hidden');
+};
+$('#qrclose').onclick = () => $('#qrmodal').classList.add('hidden');
+
+// ------------------------------------------------------------------ file selection
+function onPick(list) {
+  files = Array.from(list || []);
+  $('#picked').textContent = files.length ? (files.length === 1 ? `${files[0].name} (${(files[0].size/1e6).toFixed(1)} MB)` : `${files.length} files`) : '';
+  $('#upload').disabled = files.length === 0;
+  if (files.length === 1 && files[0].type.startsWith('video/')) upload();   // camera capture: go straight away
+}
+$('#camfile').onchange = (e) => onPick(e.target.files);
+$('#pickfile').onchange = (e) => onPick(e.target.files);
+$('#upload').onclick = upload;
+
+function upload() {
+  if (!files.length) return;
+  const fd = new FormData();
+  const vids = files.filter(f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|webm|3gp|mkv)$/i.test(f.name));
+  if (vids.length) fd.append('video', vids[0], vids[0].name || 'video.mp4');
+  else files.forEach(f => fd.append('images', f, f.name));
+  if ($('#known').value) fd.append('known_height_cm', $('#known').value);
+  if ($('#label').value) fd.append('label', $('#label').value);
+  showProgress('uploading…', 0);
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', '/api/scan');
+  xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) setBar(ev.loaded / ev.total * 0.15, `uploading… ${(ev.loaded/1e6).toFixed(1)} / ${(ev.total/1e6).toFixed(1)} MB`); };
+  xhr.onload = () => {
+    if (xhr.status >= 200 && xhr.status < 300) { const r = JSON.parse(xhr.responseText); startPolling(r.job_id); }
+    else fail(`upload failed (${xhr.status}): ${xhr.responseText}`);
+  };
+  xhr.onerror = () => fail('upload failed (network)');
+  xhr.send(fd);
+  $('#upload').disabled = true;
+}
+
+function showProgress(text, frac) { $('#progress').classList.remove('hidden'); $('#result').classList.add('hidden'); $('#spin').classList.remove('hidden'); setBar(frac, text); $('#progress').scrollIntoView({behavior:'smooth', block:'start'}); }
+function setBar(frac, text) { $('#bar').style.width = `${Math.round(Math.min(1, frac) * 100)}%`; if (text) $('#stagetext').textContent = text; }
+function fail(msg) { $('#spin').classList.add('hidden'); $('#stagetext').textContent = '❌ ' + msg; $('#stagetext').style.color = 'var(--err)'; $('#upload').disabled = files.length === 0; }
+
+const STAGE_TEXT = { queued: 'waiting in queue…', frames: 'extracting frames…', recon: 'reconstructing 3D (Depth Anything 3)…', metric: 'estimating metric scale…', fit: 'finding the floor, isolating the object, fitting the box…', export: 'writing point cloud…', done: 'done' };
+function startPolling(jobId) {
+  currentJob = jobId; $('#jobid').textContent = 'job ' + jobId; $('#stagetext').style.color = '';
+  clearInterval(pollTimer);
+  pollTimer = setInterval(async () => {
+    try {
+      const j = await (await fetch(jobUrl(jobId))).json();
+      if (j.status === 'error') { clearInterval(pollTimer); fail(j.error || 'processing failed'); refreshGallery(); return; }
+      const frac = 0.15 + 0.85 * (j.progress || 0);
+      setBar(frac, (STAGE_TEXT[j.stage] || j.stage || '') + (j.message && !STAGE_TEXT[j.stage] ? ' ' + j.message : ''));
+      if (j.status === 'done') { clearInterval(pollTimer); $('#spin').classList.add('hidden'); setBar(1, 'done'); showResult(j.result); refreshGallery(); }
+    } catch (e) { /* transient */ }
+  }, 1000);
+}
+
+// ------------------------------------------------------------------ result
+function errClass(p) { const a = Math.abs(p); return a <= 10 ? 'err-ok' : a <= 25 ? 'err-warn' : 'err-bad'; }
+function showResult(r) {
+  $('#result').classList.remove('hidden');
+  const d = r.dims_cm;
+  $('#dims').innerHTML = `${fmt(d.w)} × ${fmt(d.d)} × ${fmt(d.h)} <small>cm (W × D × H)</small>`;
+  const src = { 'da3-metric': 'metric scale from DA3-metric', 'known-height': 'scaled to the given height', 'none': 'NO metric scale (relative units)' }[r.scale_source] || r.scale_source;
+  $('#rmeta').textContent = `${r.label ? r.label + ' · ' : ''}${r.input?.n_frames_used ?? '?'} frames · ${r.n_points?.toLocaleString()} points · ${fmt(r.timing_s?.total, 1)} s · ${src}`;
+  const gt = r.gt_dims_cm;
+  $('#dimrow').innerHTML = ['w','d','h'].map(k => {
+    const name = {w:'Width', d:'Depth', h:'Height'}[k];
+    let extra = '';
+    if (gt && gt[k]) { const e = (d[k] - gt[k]) / gt[k] * 100; extra = `<span class="${errClass(e)}">GT ${fmt(gt[k])} cm · ${e >= 0 ? '+' : ''}${fmt(e, 0)} %</span>`; }
+    return `<div><span>${name}</span><b>${fmt(d[k])} <small style="font-size:12px;color:var(--muted)">cm</small></b>${extra}</div>`;
+  }).join('');
+  $('#gt').textContent = gt ? 'Ground truth: human-annotated 3D box (Objectron); W = longer footprint side, D = shorter, H = height above the floor.' : '';
+  $('#warnings').innerHTML = (r.warnings || []).map(w => '⚠ ' + esc(w)).join('<br>');
+  const base = jobUrl(r.job_id) + '/files/';
+  $('#strip').src = base + 'frames.jpg?' + Date.now();
+  $('#preview').src = base + 'preview.jpg?' + Date.now();
+  $('#links').innerHTML = [['points.ply','PLY (points)'],['object.ply','PLY (object)'],['scene.glb','GLB'],['result.json','JSON'],['preview.jpg','preview']]
+    .filter(([f]) => f !== 'scene.glb' || r.files?.glb).map(([f,t]) => `<a href="${base}${f}" download>${t}</a>`).join('');
+  loadViewer(r, base);
+  $('#result').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ------------------------------------------------------------------ 3D viewer
+let V = null;   // viewer state
+async function initViewer() {
+  if (V) return V;
+  let THREE, OrbitControls, PLYLoader;
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('three/addons/OrbitControls.js'));
+    ({ PLYLoader } = await import('three/addons/PLYLoader.js'));
+  } catch (e) {
+    console.warn('local three.js failed, trying CDN', e);
+    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
+    ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js'));
+    ({ PLYLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/PLYLoader.js'));
+  }
+  const el = $('#viewer');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(el.clientWidth, el.clientHeight);
+  renderer.setClearColor(0x0b0d12);
+  el.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, el.clientWidth / el.clientHeight, 0.01, 100);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
+  const group = new THREE.Group(); scene.add(group);
+  const grid = new THREE.GridHelper(6, 30, 0x3a4150, 0x232833); scene.add(grid);
+  scene.add(new THREE.AmbientLight(0xffffff, 1));
+  const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  window.addEventListener('resize', resize);
+  const tick = () => { controls.update(); renderer.render(scene, camera); requestAnimationFrame(tick); }; tick();
+  V = { THREE, OrbitControls, PLYLoader, renderer, scene, camera, controls, group, grid, el, resize, points: null, objPoints: null, objOnly: false, fitCam: null };
+  $('#btn-fit').onclick = () => V.fitCam && V.fitCam();
+  $('#btn-obj').onclick = () => { V.objOnly = !V.objOnly; $('#btn-obj').textContent = V.objOnly ? 'full scene' : 'object only'; applyVisibility(); };
+  return V;
+}
+function applyVisibility() { if (!V) return; if (V.points) V.points.visible = !V.objOnly || !V.objPoints; if (V.objPoints) V.objPoints.visible = V.objOnly; }
+function makeLabel(THREE, text, scale) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(15,17,21,0.85)'; g.beginPath(); if (g.roundRect) g.roundRect(4, 10, 248, 76, 18); else g.rect(4, 10, 248, 76); g.fill();
+  g.fillStyle = '#ffffff'; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 50);
+  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+  sp.scale.set(0.8 * scale, 0.3 * scale, 1); sp.renderOrder = 10; return sp;
+}
+async function loadViewer(r, base) {
+  let v;
+  try { v = await initViewer(); } catch (e) { console.error(e); $('#viewer').innerHTML = '<div class="muted" style="padding:14px">3D viewer unavailable (' + esc(e.message) + ') — see the 2D preview below.</div>'; $('#preview').closest('details').open = true; return; }
+  const { THREE, PLYLoader, group } = v;
+  while (group.children.length) { const o = group.children.pop(); o.geometry?.dispose?.(); o.material?.dispose?.(); }
+  v.points = v.objPoints = null;
+  // gravity alignment: rotate world so the floor normal becomes +Y, put the box centre at the origin (floor at y=0)
+  const n = new THREE.Vector3(...r.floor.normal).normalize();
+  const q = new THREE.Quaternion().setFromUnitVectors(n, new THREE.Vector3(0, 1, 0));
+  const c = new THREE.Vector3(...r.box.center).applyQuaternion(q);
+  const [bw, bd, bh] = r.box.size_m;
+  group.quaternion.copy(q);
+  group.position.set(-c.x, bh / 2 - c.y, -c.z);
+  // box wireframe
+  const E = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
+  const pos = []; E.forEach(([a, b]) => { pos.push(...r.box.corners[a], ...r.box.corners[b]); });
+  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  group.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0xff4040, linewidth: 2 })));
+  // labels at edge midpoints (world coords; group transform applies)
+  const C = r.box.corners.map(p => new THREE.Vector3(...p));
+  const mid = (a, b) => C[a].clone().add(C[b]).multiplyScalar(0.5);
+  const labScale = Math.max(bw, bd, bh) * 0.5;
+  const lw = makeLabel(THREE, `W ${fmt(r.dims_cm.w, 0)} cm`, labScale); lw.position.copy(mid(0, 1)); group.add(lw);
+  const ld = makeLabel(THREE, `D ${fmt(r.dims_cm.d, 0)} cm`, labScale); ld.position.copy(mid(1, 3)); group.add(ld);
+  const lh = makeLabel(THREE, `H ${fmt(r.dims_cm.h, 0)} cm`, labScale); lh.position.copy(mid(0, 4)); group.add(lh);
+  // camera fit
+  const R = Math.max(bw, bd, bh);
+  v.fitCam = () => { v.camera.position.set(R * 1.6, bh / 2 + R * 1.1, R * 2.0); v.controls.target.set(0, bh / 2, 0); v.camera.near = R / 100; v.camera.far = R * 60; v.camera.updateProjectionMatrix(); v.controls.update(); };
+  v.fitCam(); v.grid.position.y = 0; v.resize();
+  // point clouds
+  const loader = new PLYLoader();
+  const psize = Math.max(0.004, R * 0.006);
+  const addPts = (geom, isObj) => {
+    geom.computeBoundingSphere();
+    const mat = new THREE.PointsMaterial({ size: psize, vertexColors: geom.hasAttribute('color'), sizeAttenuation: true });
+    const pts = new THREE.Points(geom, mat); group.add(pts);
+    if (isObj) v.objPoints = pts; else v.points = pts;
+    applyVisibility();
+  };
+  loader.load(base + 'points.ply', (g) => addPts(g, false), undefined, (e) => { console.error('ply', e); $('#preview').closest('details').open = true; });
+  loader.load(base + 'object.ply', (g) => addPts(g, true), undefined, () => {});
+}
+
+// ------------------------------------------------------------------ samples & gallery
+async function loadSamples() {
+  try {
+    const { samples } = await (await fetch('/api/samples')).json();
+    if (!samples.length) { $('#samplelist').innerHTML = '<span class="muted">no samples (samples/manifest.json missing)</span>'; return; }
+    $('#samplelist').innerHTML = samples.map(s => `<div class="sample"><img src="${esc(s.thumb_url)}" alt=""><div class="t">${esc(s.title || s.id)}</div><div class="g">${s.gt_dims_cm ? `GT ${fmt(s.gt_dims_cm.w,0)} × ${fmt(s.gt_dims_cm.d,0)} × ${fmt(s.gt_dims_cm.h,0)} cm` : ''}</div><button class="btn" data-id="${esc(s.id)}">Run demo sample</button></div>`).join('');
+    $('#samplelist').querySelectorAll('button').forEach(b => b.onclick = async () => {
+      b.disabled = true; showProgress('queuing sample…', 0.1);
+      try { const r = await (await fetch('/api/scan/sample', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sample_id: b.dataset.id }) })).json();
+        if (r.job_id) startPolling(r.job_id); else fail(JSON.stringify(r)); } catch (e) { fail(e.message); }
+      b.disabled = false;
+    });
+  } catch (e) { $('#samplelist').innerHTML = '<span class="muted">samples unavailable</span>'; }
+}
+async function refreshGallery() {
+  try {
+    const { jobs } = await (await fetch('/api/jobs?limit=25')).json();
+    const done = jobs.filter(j => j.status === 'done' || j.status === 'error' || j.status === 'running' || j.status === 'queued');
+    if (!done.length) { $('#gallerylist').innerHTML = '<span class="muted">no scans yet</span>'; return; }
+    $('#gallerylist').innerHTML = done.map(j => {
+      const d = j.dims_cm; const t = (j.created || '').replace('T', ' ').slice(5, 16);
+      const lab = j.label ? '· ' + esc(j.label) : '';
+      const left = j.status === 'done' ? `<b>${fmt(d.w,0)} × ${fmt(d.d,0)} × ${fmt(d.h,0)} cm</b> ${lab}` : `<span class="muted">${esc(j.status)}${j.stage ? ' · ' + esc(j.stage) : ''}</span> ${lab}`;
+      return `<div class="gitem" data-id="${esc(j.job_id)}" data-status="${esc(j.status)}"><div class="l">${left}</div><div class="r">${esc(t)}<br>${esc(j.input?.name)}</div></div>`;
+    }).join('');
+    $('#gallerylist').querySelectorAll('.gitem').forEach(el => el.onclick = async () => {
+      const st = el.dataset.status;
+      if (st === 'done') { const j = await (await fetch(jobUrl(el.dataset.id))).json(); $('#progress').classList.add('hidden'); showResult(j.result); }
+      else if (st === 'running' || st === 'queued') { showProgress('…', 0.2); startPolling(el.dataset.id); }
+    });
+  } catch (e) { $('#gallerylist').innerHTML = '<span class="muted">gallery unavailable</span>'; }
+}
+loadSamples(); refreshGallery(); setInterval(refreshGallery, 15000);
+// deep link: ?job=<id>
+const qj = new URLSearchParams(location.search).get('job');
+if (qj) fetch(jobUrl(qj)).then(r => r.json()).then(j => { if (j.status === 'done') showResult(j.result); else { showProgress('…', 0.2); startPolling(qj); } }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+ "source": "Google Objectron (CC-BY 4.0), https://github.com/google-research-datasets/Objectron",
+ "sequence": "chair/batch-7/10",
+ "video_url": "https://storage.googleapis.com/objectron/videos/chair/batch-7/10/video.MOV",
+ "annotation_url": "https://storage.googleapis.com/objectron/annotations/chair/batch-7/10.pbdata",
+ "world_up": [
+  0,
+  1,
+  0
+ ],
+ "n_objects": 1,
+ "object_index": 0,
+ "object": {
+  "id": 0,
+  "category": "chair",
+  "type": 1,
+  "scale_m": [
+   0.47,
+   1.02,
+   0.51
+  ],
+  "rotation": [
+   [
+    0.324796,
+    0.0,
+    0.945784
+   ],
+   [
+    0.0,
+    1.0,
+    0.0
+   ],
+   [
+    -0.945784,
+    0.0,
+    0.324796
+   ]
+  ],
+  "translation_m": [
+   -230.57182,
+   -31.27378,
+   240.43405
+  ],
+  "axis_alignment_with_up": [
+   0.0,
+   1.0,
+   0.0
+  ],
+  "vertical_axis": {
+   "index": 1,
+   "name": "y",
+   "tilt_deg": 0.0
+  },
+  "dims_axis_map": {
+   "w": "z",
+   "d": "x",
+   "h": "y"
+  },
+  "dims_cm": {
+   "w": 51.0,
+   "d": 47.0,
+   "h": 102.0
+  }
+ },
+ "dims_cm": {
+  "w": 51.0,
+  "d": 47.0,
+  "h": 102.0
+ },
+ "visibility": {
+  "mean": 0.0,
+  "frac_frames_visible_gt_0.5": 0.0,
+  "n_frames": 243
+ },
+ "camera": {
+  "n_frames": 243,
+  "angular_span_deg": 133.7,
+  "horizontal_distance_m": [
+   0.78,
+   1.12
+  ],
+  "camera_height_above_box_centre_m": [
+   0.6,
+   0.66
+  ],
+  "path_length_m": 2.36,
+  "mean_plane_normal_world": [
+   -0.0,
+   1.0,
+   -0.0
+  ]
+ },
+ "checks": {
+  "keypoints_vs_box": {
+   "n_frames_checked": 243,
+   "max_abs_err_m": 7e-05,
+   "median_abs_err_m": 3e-05
+  }
+ },
+ "derivation": "h = Object.scale along the box axis most aligned with ARKit world +y (gravity up); w = longer of the remaining two axes, d = shorter. Box corners = rotation @ (scale * unit_corner) + translation, verified against the per-frame camera-space keypoints (see checks).",
+ "all_objects": [
+  {
+   "id": 0,
+   "category": "chair",
+   "scale_m": [
+    0.47,
+    1.02,
+    0.51
+   ],
+   "dims_cm": {
+    "w": 51.0,
+    "d": 47.0,
+    "h": 102.0
+   },
+   "visibility": {
+    "mean": 0.0,
+    "frac_frames_visible_gt_0.5": 0.0,
+    "n_frames": 243
+   }
+  }
+ ]
+}
