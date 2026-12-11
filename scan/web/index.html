@@ -3,60 +3,195 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>EiT Furniture Scan (group 7)</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#F2F2F7">
+<title>SpaceWise · Furniture Scan</title>
+<link rel="icon" type="image/png" href="/static/brand/favicon-64.png">
+<link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<script>
+  // Theme before first paint: light by default, dark only if the user switched it on (Settings menu).
+  (function () { var t = 'light'; try { t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) {} document.documentElement.dataset.theme = t; })();
+</script>
 <style>
-  :root { --bg:#0f1115; --card:#181b22; --line:#2a2f3a; --fg:#e8eaf0; --muted:#9aa3b2; --acc:#4f8cff; --ok:#3ddc84; --warn:#ffb648; --err:#ff5c5c; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.4 -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
-  header { padding:14px 16px 6px; display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; }
-  h1 { font-size:20px; margin:0; }
-  header .sub { color:var(--muted); font-size:13px; }
-  main { padding:0 12px 60px; max-width:980px; margin:0 auto; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin:12px 0; }
-  .card h2 { font-size:15px; margin:0 0 10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
-  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; border-radius:12px; padding:14px 18px; font-size:17px; font-weight:600; color:#fff; background:var(--acc); cursor:pointer; text-decoration:none; }
-  .btn.big { width:100%; padding:20px; font-size:22px; }
-  .btn.ghost { background:transparent; border:1px solid var(--line); color:var(--fg); font-weight:500; font-size:15px; padding:10px 14px; }
-  .btn:disabled { opacity:.5; cursor:default; }
-  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-  input[type=number], input[type=text] { background:#0c0e12; color:var(--fg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:16px; width:100%; }
-  label.field { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
+  /* iOS system colours (light / dark) */
+  :root {
+    --bg:#F2F2F7; --card:#FFFFFF; --fg:#000000; --muted:rgba(60,60,67,.6); --sep:rgba(60,60,67,.18);
+    --fill:rgba(118,118,128,.12); --acc:#007AFF; --brand:#038DFE; --tint:rgba(0,122,255,.12); --ok:#34C759; --warn:#FF9500; --err:#FF3B30;
+    --segon:#FFFFFF; --menu:rgba(249,249,249,.94); --shadow:0 10px 40px rgba(0,0,0,.18); --scrim:rgba(0,0,0,.35);
+    color-scheme: light;
+  }
+  [data-theme=dark] {
+    --bg:#000000; --card:#1C1C1E; --fg:#FFFFFF; --muted:rgba(235,235,245,.6); --sep:rgba(84,84,88,.65);
+    --fill:rgba(118,118,128,.24); --acc:#0A84FF; --tint:rgba(10,132,255,.2); --ok:#30D158; --warn:#FF9F0A; --err:#FF453A;
+    --segon:#636366; --menu:rgba(37,37,39,.96); --shadow:0 10px 40px rgba(0,0,0,.6); --scrim:rgba(0,0,0,.6);
+    color-scheme: dark;
+  }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:17px/1.35 "Onest", -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+         -webkit-font-smoothing:antialiased; letter-spacing:-.01em; }
   .hidden { display:none !important; }
   .vis-hidden { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
-  .progress { height:10px; background:#0c0e12; border-radius:6px; overflow:hidden; border:1px solid var(--line); }
+  .muted { color:var(--muted); font-size:15px; }
+
+  /* navigation bar with large title */
+  header { position:relative; max-width:720px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 16px 4px;
+           display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  @font-face { font-family:"Onest"; font-weight:400 700; font-display:swap;
+               src:url(/static/vendor/fonts/Onest-Variable-latin.woff2) format("woff2"); }       /* SIL OFL 1.1, vendor/fonts/OFL-Onest.txt */
+  /* Logo: two alpha masks cut from brand/spacewise-logo-source.png, coloured here so it follows light/dark mode */
+  .logo { position:relative; height:38px; aspect-ratio:906 / 160; margin:0; flex:none; }
+  .logo > i { position:absolute; inset:0; -webkit-mask:var(--m) center / contain no-repeat; mask:var(--m) center / contain no-repeat; }
+  .logo .l-space { --m:url(/static/brand/logo-space.png); background:var(--fg); }
+  .logo .l-wise  { --m:url(/static/brand/logo-wise.png);  background:var(--brand); }
+  .iconbtn { width:34px; height:34px; border-radius:50%; border:0; background:var(--fill); color:var(--acc);
+             font-size:16px; font-weight:700; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .iconbtn:active { opacity:.5; }
+  .menu-wrap { position:relative; }
+  .menu { position:absolute; right:0; top:42px; width:270px; background:var(--menu); border-radius:14px; box-shadow:var(--shadow);
+          overflow:hidden; z-index:40; backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); }
+  .mrow { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:12px 16px; min-height:44px;
+          color:var(--fg); text-decoration:none; font-size:17px; cursor:pointer; }
+  .mrow + .mrow { border-top:.5px solid var(--sep); }
+  .mrow .rhs { color:var(--muted); font-size:15px; text-align:right; }
+  .mgap { height:8px; background:var(--fill); }
+  .mfoot { padding:10px 16px 12px; font-size:13px; color:var(--muted); }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--muted); margin-right:6px; vertical-align:1px; }
+
+  /* iOS switch */
+  .switch { appearance:none; -webkit-appearance:none; position:relative; width:51px; height:31px; border-radius:16px; margin:0;
+            background:var(--fill); cursor:pointer; transition:background .2s; flex:none; }
+  .switch::after { content:""; position:absolute; top:2px; left:2px; width:27px; height:27px; border-radius:50%; background:#fff;
+                   box-shadow:0 3px 8px rgba(0,0,0,.15), 0 1px 1px rgba(0,0,0,.16); transition:transform .2s; }
+  .switch:checked { background:var(--ok); }
+  .switch:checked::after { transform:translateX(20px); }
+
+  .banner { max-width:720px; margin:8px auto 0; padding:10px 14px; border-radius:12px; font-size:15px; background:var(--card); }
+  main { padding:0 16px calc(40px + env(safe-area-inset-bottom)); max-width:720px; margin:0 auto; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin:16px 0; }
+  .section-title { font-size:22px; font-weight:700; margin:0 0 4px; letter-spacing:-.01em; }
+  .card > p.muted { margin:0 0 14px; }
+
+  /* buttons */
+  .btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; border:0; border-radius:14px;
+         padding:15px 20px; font:inherit; font-size:17px; font-weight:600; color:#fff; background:var(--acc); cursor:pointer;
+         text-decoration:none; transition:opacity .15s; }
+  .btn:active { opacity:.6; }
+  .btn.tinted { background:var(--tint); color:var(--acc); }
+  .btn.small { width:auto; padding:7px 16px; font-size:15px; border-radius:999px; }
+  .btn:disabled { opacity:.35; cursor:default; }
+  .btn + .btn, .btn + input + .btn, .btn + input + label.btn { margin-top:10px; }
+  .btn svg { width:22px; height:22px; }
+  #picked { margin:10px 2px 0; font-size:15px; }
+
+  /* new scan: one big round record button, small grey options below */
+  #scan { text-align:center; padding:20px 16px 18px; }
+  #scan .section-title { text-align:left; }
+  .recbtn { width:132px; height:132px; margin:22px auto 0; border-radius:50%; background:#000; color:#fff; display:flex;
+            align-items:center; justify-content:center; cursor:pointer; transition:transform .12s, opacity .12s;
+            box-shadow:0 0 0 5px var(--card), 0 0 0 8px #000, 0 10px 30px rgba(0,0,0,.25); }
+  .recbtn:active { transform:scale(.94); opacity:.85; }
+  .recbtn svg { width:46px; height:46px; }
+  [data-theme=dark] .recbtn { background:#fff; color:#000; box-shadow:0 0 0 5px var(--card), 0 0 0 8px #fff; }
+  .reclabel { margin-top:16px; font-size:17px; font-weight:600; }
+  .chips { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:18px; }
+  .chip { border:0; background:var(--fill); color:var(--muted); font:inherit; font-size:14px; font-weight:500; padding:7px 14px;
+          border-radius:999px; cursor:pointer; }
+  .chip:active, .chip[aria-expanded=true] { color:var(--fg); }
+  .panel { text-align:left; margin-top:14px; }
+  .panel ul { margin:0; padding-left:20px; color:var(--muted); font-size:15px; }
+  .panel li + li { margin-top:4px; }
+
+  /* "Try an example" fold-out */
+  details.fold > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; cursor:pointer;
+                           color:var(--muted); font-size:15px; font-weight:500; user-select:none; }
+  details.fold > summary::-webkit-details-marker { display:none; }
+  details.fold > summary::after { content:"›"; font-size:20px; line-height:1; transform:rotate(90deg); transition:transform .2s; }
+  details.fold[open] > summary::after { transform:rotate(-90deg); }
+  details.fold.card { padding:14px 16px; }
+
+  /* disclosure rows ("Options", "View more details") */
+  details.more { margin-top:12px; border-top:.5px solid var(--sep); }
+  details.more > summary { list-style:none; display:flex; align-items:center; justify-content:space-between; padding:12px 0 2px;
+                           color:var(--acc); font-size:17px; cursor:pointer; user-select:none; }
+  details.more > summary::-webkit-details-marker { display:none; }
+  details.more > summary::after { content:"›"; font-size:22px; line-height:1; color:var(--muted); transform:rotate(90deg); transition:transform .2s; }
+  details.more[open] > summary::after { transform:rotate(-90deg); }
+  details.more > .body { padding-top:10px; }
+  details.more ul { margin:0; padding-left:20px; color:var(--muted); font-size:15px; }
+  details.more li + li { margin-top:4px; }
+
+  /* grouped list (inputs) */
+  .list { background:var(--bg); border-radius:12px; overflow:hidden; }
+  .lrow { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 14px; min-height:46px; }
+  .lrow + .lrow { border-top:.5px solid var(--sep); }
+  .lrow > span:first-child { flex:none; }
+  .lrow input { border:0; background:transparent; color:var(--fg); font:inherit; text-align:right; width:100%; min-width:0; padding:12px 0; outline:none; }
+  .lrow .unit { color:var(--muted); }
+  .lrow .rhs { display:flex; align-items:center; gap:6px; flex:1; }
+  .foot { color:var(--muted); font-size:13px; margin:8px 4px 0; }
+
+  /* progress */
+  .progress { height:4px; background:var(--fill); border-radius:2px; overflow:hidden; margin-top:14px; }
   .progress > div { height:100%; width:0; background:var(--acc); transition:width .3s; }
-  .stage { display:flex; align-items:center; gap:10px; margin-top:10px; }
-  .spinner { width:18px; height:18px; border:3px solid var(--line); border-top-color:var(--acc); border-radius:50%; animation:spin .8s linear infinite; }
+  .stage { display:flex; align-items:center; gap:10px; margin-top:12px; color:var(--muted); font-size:15px; }
+  .spinner { width:18px; height:18px; border:2.5px solid var(--fill); border-top-color:var(--muted); border-radius:50%; animation:spin .8s linear infinite; flex:none; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .dims { font-size:34px; font-weight:800; letter-spacing:-.01em; margin:4px 0 2px; }
-  .dims small { font-size:16px; color:var(--muted); font-weight:500; }
-  .dimrow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
-  .dimrow div { background:#0c0e12; border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
-  .dimrow b { font-size:22px; display:block; }
-  .dimrow span { color:var(--muted); font-size:12px; }
-  .err-ok { color:var(--ok); } .err-warn { color:var(--warn); } .err-bad { color:var(--err); }
-  #viewer { width:100%; height:62vh; min-height:320px; border-radius:12px; overflow:hidden; background:#0b0d12; position:relative; touch-action:none; }
+
+  /* result */
+  .rlabel { color:var(--muted); font-size:15px; }
+  .dims { font-size:40px; font-weight:700; letter-spacing:-.025em; margin:2px 0 0; }
+  .dims small { font-size:20px; color:var(--muted); font-weight:500; }
+  .dimrow { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:14px; }
+  .dimrow div { background:var(--bg); border-radius:12px; padding:10px 12px; }
+  .dimrow span { color:var(--muted); font-size:13px; display:block; }
+  .dimrow b { font-size:22px; font-weight:600; }
+  .dimrow b small { font-size:14px; color:var(--muted); font-weight:400; }
+  .err-ok { color:var(--ok) !important; } .err-warn { color:var(--warn) !important; } .err-bad { color:var(--err) !important; }
+  .notice { margin-top:12px; padding:10px 12px; border-radius:12px; background:rgba(255,149,0,.14); color:var(--fg); font-size:15px; }
+  #viewer { width:100%; height:58vh; min-height:320px; border-radius:14px; overflow:hidden; background:#FFFFFF; position:relative;
+            touch-action:none; margin-top:14px; border:.5px solid var(--sep); }
+  [data-theme=dark] #viewer { background:#1C1C1E; }
   #viewer canvas { display:block; }
-  .viewer-tools { position:absolute; left:8px; top:8px; display:flex; gap:6px; z-index:2; }
-  .viewer-tools button { font-size:12px; padding:6px 9px; border-radius:8px; border:1px solid var(--line); background:rgba(24,27,34,.85); color:var(--fg); }
-  .muted { color:var(--muted); font-size:13px; }
-  .warn { color:var(--warn); font-size:13px; }
-  .strip { width:100%; border-radius:10px; margin-top:10px; display:block; }
-  .samples { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; }
-  .sample { background:#0c0e12; border:1px solid var(--line); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; }
-  .sample img { width:100%; aspect-ratio:3/4; object-fit:cover; background:#000; }
-  .sample .t { padding:8px 10px 0; font-size:13px; font-weight:600; }
-  .sample .g { padding:0 10px; font-size:12px; color:var(--muted); }
-  .sample button { margin:8px 10px 10px; }
-  .gallery { display:flex; flex-direction:column; gap:6px; }
-  .gitem { display:flex; justify-content:space-between; gap:8px; align-items:center; background:#0c0e12; border:1px solid var(--line); border-radius:10px; padding:8px 10px; cursor:pointer; }
-  .gitem .l { font-size:14px; } .gitem .r { font-size:13px; color:var(--muted); text-align:right; }
-  .links a { color:var(--acc); margin-right:14px; font-size:14px; }
-  #qrmodal { position:fixed; inset:0; background:rgba(0,0,0,.85); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:12px; z-index:50; padding:20px; text-align:center; }
-  #qrmodal img { width:min(80vw,420px); border-radius:12px; background:#fff; padding:6px; }
-  footer { color:var(--muted); font-size:12px; text-align:center; padding:10px; }
-  code { background:#0c0e12; padding:2px 5px; border-radius:5px; font-size:13px; }
+  .viewer-tools { position:absolute; left:10px; right:10px; top:10px; display:flex; justify-content:space-between; align-items:center; z-index:2; pointer-events:none; }
+  .viewer-tools > * { pointer-events:auto; }
+  .seg { display:inline-flex; background:var(--fill); border-radius:9px; padding:2px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
+  .seg button { border:0; background:transparent; color:var(--fg); font:inherit; font-size:13px; font-weight:500; padding:6px 16px; border-radius:7px; cursor:pointer; }
+  .seg button.on { background:var(--segon); box-shadow:0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04); font-weight:600; }
+  .viewer-tools .iconbtn { background:var(--card); box-shadow:0 1px 4px rgba(0,0,0,.15); font-size:18px; }
+  .hint { text-align:center; color:var(--muted); font-size:13px; margin-top:8px; }
+  .detail-h { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.02em; margin:14px 0 6px; }
+  .warn { color:var(--warn); font-size:15px; }
+  .strip { width:100%; border-radius:10px; display:block; }
+  .links { display:flex; flex-wrap:wrap; gap:8px; }
+  .links a { color:var(--acc); background:var(--tint); border-radius:999px; padding:6px 14px; font-size:15px; text-decoration:none; }
+
+  /* samples */
+  .samples { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:12px; }
+  .sample { background:var(--bg); border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .sample img { width:100%; aspect-ratio:4/3; object-fit:cover; background:var(--fill); }
+  .sample .t { padding:10px 12px 0; font-size:15px; font-weight:600; }
+  .sample .g { padding:2px 12px 0; font-size:13px; color:var(--muted); }
+  .sample button { margin:10px 12px 12px; align-self:flex-start; }
+
+  /* past scans: inset grouped list */
+  .gallery { background:var(--bg); border-radius:12px; overflow:hidden; margin-top:12px; }
+  .gitem { display:flex; justify-content:space-between; gap:10px; align-items:center; padding:11px 14px; cursor:pointer; }
+  .gitem + .gitem { border-top:.5px solid var(--sep); }
+  .gitem:active { background:var(--fill); }
+  .gitem .l { font-size:17px; } .gitem .l .muted { font-size:14px; }
+  .gitem .r { font-size:14px; color:var(--muted); text-align:right; white-space:nowrap; }
+  .chev { color:var(--muted); font-size:20px; margin-left:6px; vertical-align:-1px; }
+  .empty { padding:14px; color:var(--muted); font-size:15px; }
+
+  /* sheets (QR code, History) */
+  .modal { position:fixed; inset:0; background:var(--scrim); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  .modal .sheet { background:var(--card); width:100%; max-width:480px; border-radius:16px 16px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); text-align:center; }
+  @media (min-width:600px) { .modal { align-items:center; } .modal .sheet { border-radius:16px; } }
+  .modal h3 { margin:0 0 4px; font-size:20px; }
+  #histmodal .sheet { text-align:left; max-height:85vh; display:flex; flex-direction:column; }
+  #histmodal .gallery { overflow-y:auto; margin:12px 0 16px; }
+  #qrmodal img { width:min(70vw,300px); border-radius:12px; background:#fff; padding:8px; margin:14px auto; display:block; }
+  #qrurl { word-break:break-all; margin-bottom:16px; font-size:13px; }
 </style>
 <script type="importmap">
 { "imports": { "three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/" } }
@@ -64,65 +199,108 @@
 </head>
 <body>
 <header>
-  <div><h1>EiT Furniture Scan <span class="sub">(group 7)</span></h1>
-  <div class="sub">video of a piece of furniture → 3D point cloud → W × D × H</div></div>
-  <div class="row"><a class="btn ghost" id="qrlink" href="#">Show QR for phone</a><span id="health" class="muted">…</span></div>
+  <h1 class="logo"><i class="l-space"></i><i class="l-wise"></i><span class="vis-hidden">SpaceWise</span></h1>
+  <div class="menu-wrap">
+    <button class="iconbtn" id="menubtn" aria-label="Settings" aria-haspopup="true" aria-expanded="false">•••</button>
+    <div class="menu hidden" id="menu" role="menu">
+      <label class="mrow"><span>Dark mode</span><input type="checkbox" class="switch" id="darktoggle" role="switch"></label>
+      <a class="mrow" id="histlink" href="#"><span>History</span><span class="rhs"><span class="chev">›</span></span></a>
+      <a class="mrow" id="qrlink" href="#"><span>Open on your phone</span><span class="rhs">QR code<span class="chev">›</span></span></a>
+      <div class="mgap"></div>
+      <div class="mrow"><span>Scanner</span><span class="rhs"><span class="dot" id="healthdot"></span><span id="health">…</span></span></div>
+      <div class="mfoot">Your videos are processed on this computer, not in the cloud.</div>
+    </div>
+  </div>
 </header>
+<div id="statusbanner" class="banner hidden"></div>
 <main>
   <section class="card" id="scan">
-    <h2>1 · Scan</h2>
-    <label class="btn big" for="camfile">📷 Scan (record video)</label>
-    <input id="camfile" class="vis-hidden" type="file" accept="video/*" capture="environment">
-    <div class="row" style="margin-top:10px">
-      <label class="btn ghost" for="pickfile">Pick a video or photos…</label>
-      <input id="pickfile" class="vis-hidden" type="file" accept="video/*,image/*" multiple>
-      <span class="muted" id="picked"></span>
-    </div>
-    <label class="field">Known height in cm (optional — overrides the metric scale)
-      <input id="known" type="number" inputmode="decimal" placeholder="e.g. 82">
+    <h2 class="section-title">New scan</h2>
+    <label class="recbtn" for="camfile" aria-label="Record video">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 10l4.55-2.28A1 1 0 0 1 21 8.62v6.76a1 1 0 0 1-1.45.9L15 14"/><rect x="3" y="6" width="12" height="12" rx="2"/></svg>
     </label>
-    <label class="field">Label (optional)<input id="label" type="text" placeholder="e.g. office chair"></label>
-    <div class="row" style="margin-top:10px"><button class="btn" id="upload" disabled>Upload & reconstruct</button></div>
-    <p class="muted" style="margin:10px 0 0">Tip: walk slowly in an arc of ~90–180° around the object at 0.7–1.5 m, keep the whole object and some floor in frame, 5–12 s.</p>
+    <div class="reclabel">Record video</div>
+    <input id="camfile" class="vis-hidden" type="file" accept="video/*" capture="environment">
+    <input id="pickfile" class="vis-hidden" type="file" accept="video/*,image/*" multiple>
+    <div class="muted" id="picked"></div>
+    <button class="btn hidden" id="upload" disabled style="margin-top:10px">Measure</button>
+    <div class="chips">
+      <label class="chip" for="pickfile">Upload file</label>
+      <button class="chip" id="optbtn" aria-expanded="false" aria-controls="optpanel">Options</button>
+      <button class="chip" id="tipsbtn" aria-expanded="false" aria-controls="tipspanel">Tips</button>
+    </div>
+    <div class="panel hidden" id="optpanel">
+      <div class="list">
+        <label class="lrow"><span>Known height</span><span class="rhs"><input id="known" type="number" inputmode="decimal" placeholder="Optional"><span class="unit">cm</span></span></label>
+        <label class="lrow"><span>Name</span><input id="label" type="text" placeholder="e.g. Office chair"></label>
+      </div>
+      <p class="foot">Know the real height? Enter it for an exact scale.</p>
+    </div>
+    <div class="panel hidden" id="tipspanel">
+      <ul>
+        <li>Film for 5–12 seconds while walking slowly around the furniture.</li>
+        <li>Stay about 1 m away and keep all of it, and some floor, in view.</li>
+        <li>Leave some space between the furniture and walls.</li>
+        <li>Avoid mirrors, glass and very dark rooms.</li>
+      </ul>
+    </div>
   </section>
 
   <section class="card hidden" id="progress">
-    <h2>2 · Processing</h2>
+    <h2 class="section-title">Measuring</h2>
     <div class="progress"><div id="bar"></div></div>
-    <div class="stage"><div class="spinner" id="spin"></div><div id="stagetext">uploading…</div></div>
-    <div class="muted" id="jobid"></div>
+    <div class="stage"><div class="spinner" id="spin"></div><div id="stagetext">Uploading…</div></div>
   </section>
 
   <section class="card hidden" id="result">
-    <h2>3 · Result</h2>
+    <div class="rlabel" id="rlabel">Measured size</div>
     <div class="dims" id="dims">— × — × — <small>cm</small></div>
-    <div class="muted" id="rmeta"></div>
     <div class="dimrow" id="dimrow"></div>
-    <div id="gt" class="muted" style="margin-top:8px"></div>
-    <div id="warnings" class="warn"></div>
-    <div id="viewer" style="margin-top:12px">
+    <div class="notice hidden" id="notice"></div>
+    <div id="viewer">
       <div class="viewer-tools">
-        <button id="btn-obj">object only</button><button id="btn-fit">re-centre</button>
+        <div class="seg" role="tablist"><button id="seg-scene" class="on">Scene</button><button id="seg-obj">Object</button></div>
+        <button class="iconbtn" id="btn-fit" aria-label="Re-centre" title="Re-centre">⟲</button>
       </div>
     </div>
-    <div class="muted" style="margin-top:6px">drag / one finger: orbit · pinch / wheel: zoom · two fingers: pan</div>
-    <details style="margin-top:8px"><summary class="muted">2D preview (top / front view)</summary><img id="preview" class="strip" alt="top/front preview"></details>
-    <img id="strip" class="strip" alt="input frames">
-    <div class="links" style="margin-top:10px" id="links"></div>
+    <div class="hint">Drag to rotate · Pinch to zoom</div>
+    <details class="more" id="details">
+      <summary>View more details</summary>
+      <div class="body">
+        <div class="muted" id="rmeta"></div>
+        <div class="muted" id="gt" style="margin-top:6px"></div>
+        <div class="warn" id="warnings" style="margin-top:6px"></div>
+        <div class="detail-h">Top and front view</div>
+        <img id="preview" class="strip" alt="Top and front view with the box">
+        <div class="detail-h">Frames used</div>
+        <img id="strip" class="strip" alt="Video frames used">
+        <div class="detail-h">Downloads</div>
+        <div class="links" id="links"></div>
+      </div>
+    </details>
   </section>
 
-  <section class="card" id="samples">
-    <h2>Try a demo sample</h2>
-    <div class="samples" id="samplelist"><span class="muted">loading…</span></div>
-  </section>
-
-  <section class="card" id="gallery">
-    <h2>Past scans</h2>
-    <div class="gallery" id="gallerylist"><span class="muted">loading…</span></div>
-  </section>
+  <details class="card fold" id="samples">
+    <summary>Try an example</summary>
+    <div class="samples" id="samplelist"><span class="muted">Loading…</span></div>
+  </details>
 </main>
-<footer>Depth Anything 3 (any-view + metric) on the laptop GPU · FastAPI · three.js</footer>
-<div id="qrmodal" class="hidden"><img id="qrimg" alt="QR"><div id="qrurl" class="muted"></div><button class="btn ghost" id="qrclose">close</button></div>
+<div id="histmodal" class="modal hidden">
+  <div class="sheet">
+    <h3>History</h3>
+    <div class="gallery" id="gallerylist"><div class="empty">Loading…</div></div>
+    <button class="btn" id="histclose">Done</button>
+  </div>
+</div>
+<div id="qrmodal" class="modal hidden">
+  <div class="sheet">
+    <h3>Open on your phone</h3>
+    <div class="muted" id="qrhelp">Scan this code with your phone's camera.</div>
+    <img id="qrimg" alt="QR code">
+    <div id="qrurl" class="muted"></div>
+    <button class="btn" id="qrclose">Done</button>
+  </div>
+</div>
 
 <script type="module">
 const $ = (s) => document.querySelector(s);
@@ -134,37 +312,75 @@ let currentJob = null;   // job id being polled
 let pollTimer = null;
 let publicUrl = '';      // phone URL from the server (EITSCAN_PUBLIC_URL)
 
+// ------------------------------------------------------------------ theme + settings menu
+const isDark = () => document.documentElement.dataset.theme === 'dark';
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+  document.querySelector('meta[name=theme-color]').content = dark ? '#000000' : '#F2F2F7';
+  applyViewerTheme();
+}
+$('#darktoggle').checked = isDark();
+$('#darktoggle').onchange = (e) => setTheme(e.target.checked);
+document.querySelector('meta[name=theme-color]').content = isDark() ? '#000000' : '#F2F2F7';
+const closeMenu = () => { $('#menu').classList.add('hidden'); $('#menubtn').setAttribute('aria-expanded', 'false'); };
+$('#menubtn').onclick = (e) => { e.stopPropagation(); const open = $('#menu').classList.toggle('hidden') === false; $('#menubtn').setAttribute('aria-expanded', String(open)); };
+$('#menu').onclick = (e) => e.stopPropagation();
+document.addEventListener('click', closeMenu);
+
 // ------------------------------------------------------------------ health
 async function refreshHealth() {
+  const banner = $('#statusbanner');
   try {
     const h = await (await fetch('/health')).json();
     publicUrl = h.public_url || '';
-    $('#health').textContent = h.model_loaded ? `GPU ready · ${h.vram_mb} MB VRAM` : (h.model_error ? 'model error' : 'loading model…');
-    $('#health').style.color = h.model_loaded ? 'var(--ok)' : 'var(--warn)';
-  } catch { $('#health').textContent = 'server offline'; $('#health').style.color = 'var(--err)'; }
+    $('#health').textContent = h.model_loaded ? 'Ready' : (h.model_error ? 'Problem' : 'Starting…');
+    $('#health').title = h.model_loaded ? `GPU ready · ${h.vram_mb} MB VRAM` : (h.model_error || 'loading model');
+    $('#healthdot').style.background = h.model_loaded ? 'var(--ok)' : (h.model_error ? 'var(--err)' : 'var(--warn)');
+    if (h.model_loaded) banner.classList.add('hidden');
+    else { banner.textContent = h.model_error ? 'The scanner has a problem. Restart the server on the PC.' : 'The scanner is getting ready… this takes about 20 seconds.'; banner.classList.remove('hidden'); }
+  } catch {
+    $('#health').textContent = 'Offline'; $('#healthdot').style.background = 'var(--err)';
+    banner.textContent = "Can't reach the scanner. Check that the PC is on and the server is running."; banner.classList.remove('hidden');
+  }
 }
 refreshHealth(); setInterval(refreshHealth, 10000);
 
 // ------------------------------------------------------------------ QR
 $('#qrlink').onclick = (e) => {
-  e.preventDefault();
+  e.preventDefault(); closeMenu();
   const url = publicUrl || (location.protocol === 'https:' ? location.origin + '/' : '');
   if (url) {
     $('#qrimg').classList.remove('hidden'); $('#qrimg').src = '/qr.png?url=' + encodeURIComponent(url);
-    $('#qrurl').textContent = url + '  (the phone must reach this address, e.g. be on the same Tailscale network)';
+    $('#qrhelp').textContent = "Scan this code with your phone's camera. Your phone needs to be on the same Tailscale network as this computer.";
+    $('#qrurl').textContent = url;
   } else {
     $('#qrimg').classList.add('hidden'); $('#qrimg').removeAttribute('src');
-    $('#qrurl').textContent = 'No phone URL configured: set EITSCAN_PUBLIC_URL in scan/config.local.sh (template: scan/config.example.sh) and restart the server.';
+    $('#qrhelp').textContent = "Phone access isn't set up on this computer yet.";
+    $('#qrurl').textContent = 'Set EITSCAN_PUBLIC_URL in scan/config.local.sh and restart the server.';
   }
   $('#qrmodal').classList.remove('hidden');
 };
 $('#qrclose').onclick = () => $('#qrmodal').classList.add('hidden');
+$('#histclose').onclick = () => $('#histmodal').classList.add('hidden');
+document.querySelectorAll('.modal').forEach(m => m.onclick = (e) => { if (e.target === m) m.classList.add('hidden'); });
+
+// ------------------------------------------------------------------ History (menu) + Options / Tips chips
+$('#histlink').onclick = (e) => { e.preventDefault(); closeMenu(); refreshGallery(); $('#histmodal').classList.remove('hidden'); };
+function togglePanel(btn, panel, other, otherBtn) {
+  const open = $(panel).classList.toggle('hidden') === false;
+  $(btn).setAttribute('aria-expanded', String(open));
+  if (open) { $(other).classList.add('hidden'); $(otherBtn).setAttribute('aria-expanded', 'false'); }
+}
+$('#optbtn').onclick = () => togglePanel('#optbtn', '#optpanel', '#tipspanel', '#tipsbtn');
+$('#tipsbtn').onclick = () => togglePanel('#tipsbtn', '#tipspanel', '#optpanel', '#optbtn');
 
 // ------------------------------------------------------------------ file selection
 function onPick(list) {
   files = Array.from(list || []);
-  $('#picked').textContent = files.length ? (files.length === 1 ? `${files[0].name} (${(files[0].size/1e6).toFixed(1)} MB)` : `${files.length} files`) : '';
+  $('#picked').textContent = files.length ? (files.length === 1 ? files[0].name : `${files.length} photos selected`) : '';
   $('#upload').disabled = files.length === 0;
+  $('#upload').classList.toggle('hidden', files.length === 0);
   if (files.length === 1 && files[0].type.startsWith('video/')) upload();   // camera capture: go straight away
 }
 $('#camfile').onchange = (e) => onPick(e.target.files);
@@ -179,34 +395,34 @@ function upload() {
   else files.forEach(f => fd.append('images', f, f.name));
   if ($('#known').value) fd.append('known_height_cm', $('#known').value);
   if ($('#label').value) fd.append('label', $('#label').value);
-  showProgress('uploading…', 0);
+  showProgress('Uploading…', 0);
   const xhr = new XMLHttpRequest();
   xhr.open('POST', '/api/scan');
-  xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) setBar(ev.loaded / ev.total * 0.15, `uploading… ${(ev.loaded/1e6).toFixed(1)} / ${(ev.total/1e6).toFixed(1)} MB`); };
+  xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) setBar(ev.loaded / ev.total * 0.15, `Uploading… ${Math.round(ev.loaded / ev.total * 100)} %`); };
   xhr.onload = () => {
     if (xhr.status >= 200 && xhr.status < 300) { const r = JSON.parse(xhr.responseText); startPolling(r.job_id); }
-    else fail(`upload failed (${xhr.status}): ${xhr.responseText}`);
+    else fail(`The upload failed (${xhr.status}). ${xhr.responseText}`);
   };
-  xhr.onerror = () => fail('upload failed (network)');
+  xhr.onerror = () => fail('The upload failed. Check your connection.');
   xhr.send(fd);
   $('#upload').disabled = true;
 }
 
-function showProgress(text, frac) { $('#progress').classList.remove('hidden'); $('#result').classList.add('hidden'); $('#spin').classList.remove('hidden'); setBar(frac, text); $('#progress').scrollIntoView({behavior:'smooth', block:'start'}); }
+function showProgress(text, frac) { $('#progress').classList.remove('hidden'); $('#result').classList.add('hidden'); $('#spin').classList.remove('hidden'); $('#stagetext').style.color = ''; setBar(frac, text); $('#progress').scrollIntoView({behavior:'smooth', block:'start'}); }
 function setBar(frac, text) { $('#bar').style.width = `${Math.round(Math.min(1, frac) * 100)}%`; if (text) $('#stagetext').textContent = text; }
-function fail(msg) { $('#spin').classList.add('hidden'); $('#stagetext').textContent = '❌ ' + msg; $('#stagetext').style.color = 'var(--err)'; $('#upload').disabled = files.length === 0; }
+function fail(msg) { $('#spin').classList.add('hidden'); $('#stagetext').textContent = "Couldn't measure this one. " + msg; $('#stagetext').style.color = 'var(--err)'; $('#upload').disabled = files.length === 0; }
 
-const STAGE_TEXT = { queued: 'waiting in queue…', frames: 'extracting frames…', recon: 'reconstructing 3D (Depth Anything 3)…', metric: 'estimating metric scale…', fit: 'finding the floor, isolating the object, fitting the box…', export: 'writing point cloud…', done: 'done' };
+const STAGE_TEXT = { queued: 'Waiting for the scanner…', frames: 'Preparing the video…', recon: 'Building a 3D model…', metric: 'Working out the real size…', fit: 'Measuring the furniture…', export: 'Almost done…', done: 'Done' };
 function startPolling(jobId) {
-  currentJob = jobId; $('#jobid').textContent = 'job ' + jobId; $('#stagetext').style.color = '';
+  currentJob = jobId; $('#stagetext').style.color = '';
   clearInterval(pollTimer);
   pollTimer = setInterval(async () => {
     try {
       const j = await (await fetch(jobUrl(jobId))).json();
-      if (j.status === 'error') { clearInterval(pollTimer); fail(j.error || 'processing failed'); refreshGallery(); return; }
+      if (j.status === 'error') { clearInterval(pollTimer); fail(j.error || 'Processing failed.'); refreshGallery(); return; }
       const frac = 0.15 + 0.85 * (j.progress || 0);
-      setBar(frac, (STAGE_TEXT[j.stage] || j.stage || '') + (j.message && !STAGE_TEXT[j.stage] ? ' ' + j.message : ''));
-      if (j.status === 'done') { clearInterval(pollTimer); $('#spin').classList.add('hidden'); setBar(1, 'done'); showResult(j.result); refreshGallery(); }
+      setBar(frac, STAGE_TEXT[j.stage] || 'Working…');
+      if (j.status === 'done') { clearInterval(pollTimer); $('#spin').classList.add('hidden'); setBar(1, 'Done'); $('#progress').classList.add('hidden'); showResult(j.result); refreshGallery(); }
     } catch (e) { /* transient */ }
   }, 1000);
 }
@@ -216,22 +432,29 @@ function errClass(p) { const a = Math.abs(p); return a <= 10 ? 'err-ok' : a <= 2
 function showResult(r) {
   $('#result').classList.remove('hidden');
   const d = r.dims_cm;
-  $('#dims').innerHTML = `${fmt(d.w)} × ${fmt(d.d)} × ${fmt(d.h)} <small>cm (W × D × H)</small>`;
+  $('#dims').innerHTML = `${fmt(d.w, 0)} × ${fmt(d.d, 0)} × ${fmt(d.h, 0)} <small>cm</small>`;
+  const scaled = r.scale_source === 'known-height' ? ' · scaled to your height' : '';
+  $('#rlabel').textContent = ((r.label || '').replace(/\s*\(.*\)\s*$/, '') || 'Measured size') + scaled;
   const src = { 'da3-metric': 'metric scale from DA3-metric', 'known-height': 'scaled to the given height', 'none': 'NO metric scale (relative units)' }[r.scale_source] || r.scale_source;
   $('#rmeta').textContent = `${r.label ? r.label + ' · ' : ''}${r.input?.n_frames_used ?? '?'} frames · ${r.n_points?.toLocaleString()} points · ${fmt(r.timing_s?.total, 1)} s · ${src}`;
   const gt = r.gt_dims_cm;
   $('#dimrow').innerHTML = ['w','d','h'].map(k => {
     const name = {w:'Width', d:'Depth', h:'Height'}[k];
     let extra = '';
-    if (gt && gt[k]) { const e = (d[k] - gt[k]) / gt[k] * 100; extra = `<span class="${errClass(e)}">GT ${fmt(gt[k])} cm · ${e >= 0 ? '+' : ''}${fmt(e, 0)} %</span>`; }
-    return `<div><span>${name}</span><b>${fmt(d[k])} <small style="font-size:12px;color:var(--muted)">cm</small></b>${extra}</div>`;
+    if (gt && gt[k]) { const e = (d[k] - gt[k]) / gt[k] * 100; extra = `<span class="${errClass(e)}">Actual ${fmt(gt[k], 0)} cm · ${e >= 0 ? '+' : '−'}${fmt(Math.abs(e), 0)} %</span>`; }
+    return `<div><span>${name}</span><b>${fmt(d[k], 0)} <small>cm</small></b>${extra}</div>`;
   }).join('');
-  $('#gt').textContent = gt ? 'Ground truth: human-annotated 3D box (Objectron); W = longer footprint side, D = shorter, H = height above the floor.' : '';
-  $('#warnings').innerHTML = (r.warnings || []).map(w => '⚠ ' + esc(w)).join('<br>');
+  $('#gt').textContent = gt ? 'Actual size: human-annotated 3D box (Google Objectron). W = longer footprint side, D = shorter, H = height above the floor.' : 'W = longer footprint side, D = shorter, H = height above the floor.';
+  const warns = r.warnings || [];
+  $('#warnings').innerHTML = warns.map(w => '⚠ ' + esc(w)).join('<br>');
+  const unscaled = r.scale_source === 'none';
+  $('#notice').textContent = unscaled ? "We couldn't work out the real size. Enter the known height under Options and scan again."
+    : 'This measurement may be less accurate. See “View more details”.';
+  $('#notice').classList.toggle('hidden', !unscaled && !warns.length);
   const base = jobUrl(r.job_id) + '/files/';
   $('#strip').src = base + 'frames.jpg?' + Date.now();
   $('#preview').src = base + 'preview.jpg?' + Date.now();
-  $('#links').innerHTML = [['points.ply','PLY (points)'],['object.ply','PLY (object)'],['scene.glb','GLB'],['result.json','JSON'],['preview.jpg','preview']]
+  $('#links').innerHTML = [['points.ply','Point cloud (PLY)'],['object.ply','Object only (PLY)'],['scene.glb','3D scene (GLB)'],['result.json','Data (JSON)'],['preview.jpg','Preview image']]
     .filter(([f]) => f !== 'scene.glb' || r.files?.glb).map(([f,t]) => `<a href="${base}${f}" download>${t}</a>`).join('');
   loadViewer(r, base);
   $('#result').scrollIntoView({behavior:'smooth', block:'start'});
@@ -239,6 +462,16 @@ function showResult(r) {
 
 // ------------------------------------------------------------------ 3D viewer
 let V = null;   // viewer state
+const viewerColors = () => isDark()
+  ? { clear: 0x1c1c1e, grid1: 0x48484a, grid2: 0x2c2c2e }
+  : { clear: 0xffffff, grid1: 0xc7c7cc, grid2: 0xe5e5ea };
+function makeGrid(THREE) { const c = viewerColors(); return new THREE.GridHelper(6, 30, c.grid1, c.grid2); }
+function applyViewerTheme() {
+  if (!V) return;
+  V.renderer.setClearColor(viewerColors().clear);
+  V.scene.remove(V.grid); V.grid.geometry.dispose(); V.grid.material.dispose();
+  V.grid = makeGrid(V.THREE); V.scene.add(V.grid);
+}
 async function initViewer() {
   if (V) return V;
   let THREE, OrbitControls, PLYLoader;
@@ -256,35 +489,39 @@ async function initViewer() {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(el.clientWidth, el.clientHeight);
-  renderer.setClearColor(0x0b0d12);
+  renderer.setClearColor(viewerColors().clear);
   el.appendChild(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(50, el.clientWidth / el.clientHeight, 0.01, 100);
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
   const group = new THREE.Group(); scene.add(group);
-  const grid = new THREE.GridHelper(6, 30, 0x3a4150, 0x232833); scene.add(grid);
+  const grid = makeGrid(THREE); scene.add(grid);
   scene.add(new THREE.AmbientLight(0xffffff, 1));
   const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
   window.addEventListener('resize', resize);
   const tick = () => { controls.update(); renderer.render(scene, camera); requestAnimationFrame(tick); }; tick();
   V = { THREE, OrbitControls, PLYLoader, renderer, scene, camera, controls, group, grid, el, resize, points: null, objPoints: null, objOnly: false, fitCam: null };
   $('#btn-fit').onclick = () => V.fitCam && V.fitCam();
-  $('#btn-obj').onclick = () => { V.objOnly = !V.objOnly; $('#btn-obj').textContent = V.objOnly ? 'full scene' : 'object only'; applyVisibility(); };
+  const setObjOnly = (on) => { V.objOnly = on; $('#seg-obj').classList.toggle('on', on); $('#seg-scene').classList.toggle('on', !on); applyVisibility(); };
+  $('#seg-scene').onclick = () => setObjOnly(false);
+  $('#seg-obj').onclick = () => setObjOnly(true);
   return V;
 }
 function applyVisibility() { if (!V) return; if (V.points) V.points.visible = !V.objOnly || !V.objPoints; if (V.objPoints) V.objPoints.visible = V.objOnly; }
 function makeLabel(THREE, text, scale) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
-  g.fillStyle = 'rgba(15,17,21,0.85)'; g.beginPath(); if (g.roundRect) g.roundRect(4, 10, 248, 76, 18); else g.rect(4, 10, 248, 76); g.fill();
-  g.fillStyle = '#ffffff'; g.font = 'bold 44px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 50);
+  g.shadowColor = 'rgba(0,0,0,0.18)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
+  g.fillStyle = 'rgba(255,255,255,0.96)'; g.beginPath(); if (g.roundRect) g.roundRect(8, 14, 240, 68, 34); else g.rect(8, 14, 240, 68); g.fill();
+  g.shadowColor = 'transparent';
+  g.fillStyle = '#1c1c1e'; g.font = '600 40px Onest, -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 49);
   const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
   sp.scale.set(0.8 * scale, 0.3 * scale, 1); sp.renderOrder = 10; return sp;
 }
 async function loadViewer(r, base) {
   let v;
-  try { v = await initViewer(); } catch (e) { console.error(e); $('#viewer').innerHTML = '<div class="muted" style="padding:14px">3D viewer unavailable (' + esc(e.message) + ') — see the 2D preview below.</div>'; $('#preview').closest('details').open = true; return; }
+  try { v = await initViewer(); } catch (e) { console.error(e); $('#viewer').innerHTML = '<div class="muted" style="padding:14px">3D viewer unavailable (' + esc(e.message) + ') — see the top and front view under “View more details”.</div>'; $('#preview').closest('details').open = true; return; }
   const { THREE, PLYLoader, group } = v;
   while (group.children.length) { const o = group.children.pop(); o.geometry?.dispose?.(); o.material?.dispose?.(); }
   v.points = v.objPoints = null;
@@ -299,7 +536,7 @@ async function loadViewer(r, base) {
   const E = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
   const pos = []; E.forEach(([a, b]) => { pos.push(...r.box.corners[a], ...r.box.corners[b]); });
   const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  group.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0xff4040, linewidth: 2 })));
+  group.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0x007aff, linewidth: 2 })));
   // labels at edge midpoints (world coords; group transform applies)
   const C = r.box.corners.map(p => new THREE.Vector3(...p));
   const mid = (a, b) => C[a].clone().add(C[b]).multiplyScalar(0.5);
@@ -325,42 +562,44 @@ async function loadViewer(r, base) {
   loader.load(base + 'object.ply', (g) => addPts(g, true), undefined, () => {});
 }
 
-// ------------------------------------------------------------------ samples & gallery
+// ------------------------------------------------------------------ samples & recent scans
 async function loadSamples() {
   try {
     const { samples } = await (await fetch('/api/samples')).json();
-    if (!samples.length) { $('#samplelist').innerHTML = '<span class="muted">no samples (samples/manifest.json missing)</span>'; return; }
-    $('#samplelist').innerHTML = samples.map(s => `<div class="sample"><img src="${esc(s.thumb_url)}" alt=""><div class="t">${esc(s.title || s.id)}</div><div class="g">${s.gt_dims_cm ? `GT ${fmt(s.gt_dims_cm.w,0)} × ${fmt(s.gt_dims_cm.d,0)} × ${fmt(s.gt_dims_cm.h,0)} cm` : ''}</div><button class="btn" data-id="${esc(s.id)}">Run demo sample</button></div>`).join('');
+    if (!samples.length) { $('#samplelist').innerHTML = '<span class="muted">No examples available.</span>'; return; }
+    $('#samplelist').innerHTML = samples.map(s => `<div class="sample"><img src="${esc(s.thumb_url)}" alt=""><div class="t">${esc((s.title || s.id).replace(/\s*\(.*\)\s*$/, ''))}</div><div class="g">${s.gt_dims_cm ? `Actual ${fmt(s.gt_dims_cm.w,0)} × ${fmt(s.gt_dims_cm.d,0)} × ${fmt(s.gt_dims_cm.h,0)} cm` : ''}</div><button class="btn tinted small" data-id="${esc(s.id)}">Measure</button></div>`).join('');
     $('#samplelist').querySelectorAll('button').forEach(b => b.onclick = async () => {
-      b.disabled = true; showProgress('queuing sample…', 0.1);
+      b.disabled = true; showProgress('Starting…', 0.1);
       try { const r = await (await fetch('/api/scan/sample', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sample_id: b.dataset.id }) })).json();
         if (r.job_id) startPolling(r.job_id); else fail(JSON.stringify(r)); } catch (e) { fail(e.message); }
       b.disabled = false;
     });
-  } catch (e) { $('#samplelist').innerHTML = '<span class="muted">samples unavailable</span>'; }
+  } catch (e) { $('#samplelist').innerHTML = '<span class="muted">Examples unavailable.</span>'; }
 }
 async function refreshGallery() {
   try {
     const { jobs } = await (await fetch('/api/jobs?limit=25')).json();
     const done = jobs.filter(j => j.status === 'done' || j.status === 'error' || j.status === 'running' || j.status === 'queued');
-    if (!done.length) { $('#gallerylist').innerHTML = '<span class="muted">no scans yet</span>'; return; }
+    if (!done.length) { $('#gallerylist').innerHTML = '<div class="empty">No scans yet.</div>'; return; }
     $('#gallerylist').innerHTML = done.map(j => {
       const d = j.dims_cm; const t = (j.created || '').replace('T', ' ').slice(5, 16);
-      const lab = j.label ? '· ' + esc(j.label) : '';
-      const left = j.status === 'done' ? `<b>${fmt(d.w,0)} × ${fmt(d.d,0)} × ${fmt(d.h,0)} cm</b> ${lab}` : `<span class="muted">${esc(j.status)}${j.stage ? ' · ' + esc(j.stage) : ''}</span> ${lab}`;
-      return `<div class="gitem" data-id="${esc(j.job_id)}" data-status="${esc(j.status)}"><div class="l">${left}</div><div class="r">${esc(t)}<br>${esc(j.input?.name)}</div></div>`;
+      const name = j.label ? esc(j.label.replace(/\s*\(.*\)\s*$/, '')) : (j.sample_id ? 'Example' : 'Furniture');
+      const status = { error: "Couldn't measure", running: 'Measuring…', queued: 'Waiting…' }[j.status];
+      const left = j.status === 'done' ? `<b>${fmt(d.w,0)} × ${fmt(d.d,0)} × ${fmt(d.h,0)} cm</b><div class="muted">${name}</div>`
+        : `<span class="muted">${status}</span><div class="muted">${name}</div>`;
+      return `<div class="gitem" data-id="${esc(j.job_id)}" data-status="${esc(j.status)}"><div class="l">${left}</div><div class="r">${esc(t)}<span class="chev">›</span></div></div>`;
     }).join('');
     $('#gallerylist').querySelectorAll('.gitem').forEach(el => el.onclick = async () => {
       const st = el.dataset.status;
-      if (st === 'done') { const j = await (await fetch(jobUrl(el.dataset.id))).json(); $('#progress').classList.add('hidden'); showResult(j.result); }
-      else if (st === 'running' || st === 'queued') { showProgress('…', 0.2); startPolling(el.dataset.id); }
+      if (st === 'done') { $('#histmodal').classList.add('hidden'); const j = await (await fetch(jobUrl(el.dataset.id))).json(); $('#progress').classList.add('hidden'); showResult(j.result); }
+      else if (st === 'running' || st === 'queued') { $('#histmodal').classList.add('hidden'); showProgress('Working…', 0.2); startPolling(el.dataset.id); }
     });
-  } catch (e) { $('#gallerylist').innerHTML = '<span class="muted">gallery unavailable</span>'; }
+  } catch (e) { $('#gallerylist').innerHTML = '<div class="empty">Recent scans unavailable.</div>'; }
 }
 loadSamples(); refreshGallery(); setInterval(refreshGallery, 15000);
 // deep link: ?job=<id>
 const qj = new URLSearchParams(location.search).get('job');
-if (qj) fetch(jobUrl(qj)).then(r => r.json()).then(j => { if (j.status === 'done') showResult(j.result); else { showProgress('…', 0.2); startPolling(qj); } }).catch(() => {});
+if (qj) fetch(jobUrl(qj)).then(r => r.json()).then(j => { if (j.status === 'done') showResult(j.result); else { showProgress('Working…', 0.2); startPolling(qj); } }).catch(() => {});
 </script>
 </body>
 </html>
