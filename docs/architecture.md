@@ -1,14 +1,39 @@
 # Architecture — furniture measuring MVP (Android, Kotlin, ARCore)
 
-Single Gradle module `app`, application id `dk.sdu.eit.furnituremeasure`, app name "FurniScan"
-`[CHECK: replace with the group's business-case name once chosen for Assignment 3]`.
+Single Gradle module `app`, application id `dk.sdu.eit.furnituremeasure`, app name "SpaceWise" (since 11 Dec 2026;
+it was "FurniScan").
+
+Since 11 Dec 2026 the app has two parts (ADR-010):
+
+- **SpaceWise main screen** (package `spacewise`, launcher `spacewise.MainActivity`): the native version of the web
+  scan page `scan/web/index.html`. It records a video with the system camera app (or picks a video/photos, or runs
+  an example), uploads it to the web scan server (`scan/`, Depth Anything 3 on the PC GPU) and shows the measured
+  size, the 3D view and the History. Same look as the web page (iOS style, light by default, ••• menu with dark
+  mode). See §0.
+- **AR measure (beta)** (`ui.ArMeasureActivity`, was `ui.MainActivity`): the on-device ARCore flow described in
+  §1–§6, opened from ••• → AR measure (beta). Needs an ARCore phone; it does not run in the emulator.
+
+## 0. SpaceWise main screen (server-based)
+
+| File | Role |
+|---|---|
+| `spacewise/Api.kt` | Data model (`Health`, `Sample`, `JobSummary`, `ScanResult`) and `ApiJson` parsing with org.json; texts shared with the web page (stage texts, notices, error %). Unit-tested in `ApiJsonTest` against saved server responses (`src/test/resources/api`). |
+| `spacewise/ScanClient.kt` | HttpURLConnection client: `/health`, `/api/samples`, `/api/jobs`, `/api/jobs/{id}`, `POST /api/scan` (hand-written multipart with upload progress), `POST /api/scan/sample`, images. No extra libraries. |
+| `spacewise/SpaceWiseViewModel.kt` | State: server URL, dark flag (SharedPreferences), scanner health (polled every 10 s), samples, history (every 15 s), options, picked files, phase Idle → Working(text, fraction) → Done / Failed; job polling every 1 s. |
+| `spacewise/SpaceWiseScreen.kt`, `Widgets.kt`, `Theme.kt` | Compose UI: logo, ••• menu (Dark mode, History, Server address, AR measure, scanner status), New scan card with the round record button and Upload file / Options / Tips chips, Measuring card, result card, Try an example, History bottom sheet. iOS colours and the Onest font (`res/font/onest_variable.ttf`, SIL OFL 1.1, licence text in `scan/web/vendor/fonts/OFL-Onest.txt`). |
+| 3D view | A WebView showing the server's `/static/viewer.html?job=…` (three.js, `scan/web/viewer.js`, the same code the web page uses); Scene/Object and re-centre are native buttons that call `window.spacewise`. |
+
+Server address: `BuildConfig.DEFAULT_SERVER_URL` from `local.properties` `spacewise.serverUrl` (git-ignored),
+default `http://10.0.2.2:8787/` (the emulator's host PC); changeable in the app under ••• → Server address.
+Cleartext HTTP is allowed only to 10.0.2.2 / localhost (`res/xml/network_security_config.xml`); a phone uses the
+Tailscale HTTPS address.
 
 ## 1. Modules and packages
 
 ```mermaid
 flowchart TB
     subgraph ui [ui — Jetpack Compose]
-        MA[MainActivity]
+        MA[ArMeasureActivity]
         SS[ScanScreen: AndroidView GLSurfaceView + overlays]
         RC[ResultCard / StatusBanner]
         SL[SavedScansActivity + list]

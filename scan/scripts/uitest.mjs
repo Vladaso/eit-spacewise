@@ -59,7 +59,12 @@ check("progress card shown", /queu|wait|extract|reconstruct|starting|…/i.test(
 await waitFor(() => !$("#result").classList.contains("hidden") && /×/.test($("#dims").textContent), "result card", 180000);
 const dims = $("#dims").textContent;
 check("dims rendered", /\d+ × \d+ × \d+/.test(dims), dims);
+check("actual size hidden without developer mode", !/Actual/.test($("#dimrow").textContent + $("#samplelist").textContent), $("#dimrow").textContent.replace(/\s+/g, " ").slice(0, 160));
+$("#devtoggle").checked = true;
+$("#devtoggle").dispatchEvent(new w.Event("change"));
 check("GT row rendered", /Actual 49 cm/.test($("#dimrow").textContent), $("#dimrow").textContent.replace(/\s+/g, " ").slice(0, 160));
+await waitFor(() => /Actual 49 × 47 × 71 cm/.test($("#samplelist").textContent), "example sizes", 10000).catch(() => {});   // loadSamples() re-renders
+check("developer mode shows example sizes", /Actual 49 × 47 × 71 cm/.test($("#samplelist").textContent), "");
 check("meta line", /frames · [\d,.\s]+ points/.test($("#rmeta").textContent), $("#rmeta").textContent);
 check("download links", w.document.querySelectorAll("#links a").length >= 4, Array.from(w.document.querySelectorAll("#links a")).map((a) => a.getAttribute("href")).join(" "));
 check("frames strip src", /files\/frames\.jpg/.test($("#strip").getAttribute("src")), $("#strip").getAttribute("src"));

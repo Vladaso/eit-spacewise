@@ -7,6 +7,11 @@
 <title>SpaceWise · Furniture Scan</title>
 <link rel="icon" type="image/png" href="/static/brand/favicon-64.png">
 <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+<!-- "Add to Home Screen" opens full screen, like an app (no Safari bars) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SpaceWise">
 <script>
   // Theme before first paint: light by default, dark only if the user switched it on (Settings menu).
   (function () { var t = 'light'; try { t = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch (e) {} document.documentElement.dataset.theme = t; })();
@@ -204,6 +209,7 @@
     <button class="iconbtn" id="menubtn" aria-label="Settings" aria-haspopup="true" aria-expanded="false">•••</button>
     <div class="menu hidden" id="menu" role="menu">
       <label class="mrow"><span>Dark mode</span><input type="checkbox" class="switch" id="darktoggle" role="switch"></label>
+      <label class="mrow"><span>Developer mode</span><input type="checkbox" class="switch" id="devtoggle" role="switch"></label>
       <a class="mrow" id="histlink" href="#"><span>History</span><span class="rhs"><span class="chev">›</span></span></a>
       <a class="mrow" id="qrlink" href="#"><span>Open on your phone</span><span class="rhs">QR code<span class="chev">›</span></span></a>
       <div class="mgap"></div>
@@ -322,6 +328,14 @@ function setTheme(dark) {
 }
 $('#darktoggle').checked = isDark();
 $('#darktoggle').onchange = (e) => setTheme(e.target.checked);
+// Developer mode: shows the actual (ground-truth) size of the examples and the error %; hidden by default
+const isDev = () => { try { return localStorage.getItem('dev') === '1'; } catch (e) { return false; } };
+let lastResult = null;
+$('#devtoggle').checked = isDev();
+$('#devtoggle').onchange = (e) => {
+  try { localStorage.setItem('dev', e.target.checked ? '1' : '0'); } catch (err) {}
+  loadSamples(); if (lastResult) renderDims(lastResult);
+};
 document.querySelector('meta[name=theme-color]').content = isDark() ? '#000000' : '#F2F2F7';
 const closeMenu = () => { $('#menu').classList.add('hidden'); $('#menubtn').setAttribute('aria-expanded', 'false'); };
 $('#menubtn').onclick = (e) => { e.stopPropagation(); const open = $('#menu').classList.toggle('hidden') === false; $('#menubtn').setAttribute('aria-expanded', String(open)); };
@@ -429,6 +443,22 @@ function startPolling(jobId) {
 
 // ------------------------------------------------------------------ result
 function errClass(p) { const a = Math.abs(p); return a <= 10 ? 'err-ok' : a <= 25 ? 'err-warn' : 'err-bad'; }
+function renderDims(r) {
+  const d = r.dims_cm;
+  const gt = isDev() ? r.gt_dims_cm : null;   // actual size only in developer mode
+  $('#dimrow').innerHTML = ['w','d','h'].map(k => {
+    const name = {w:'Width', d:'Depth', h:'Height'}[k];
+    let extra = '';
+    if (gt && gt[k]) { const e = (d[k] - gt[k]) / gt[k] * 100; extra = `<span class="${errClass(e)}">Actual ${fmt(gt[k], 0)} cm · ${e >= 0 ? '+' : '−'}${fmt(Math.abs(e), 0)} %</span>`; }
+    return `<div><span>${name}</span><b>${fmt(d[k], 0)} <small>cm</small></b>${extra}</div>`;
+  }).join('');
+  // notice: "no scale" is for everyone; "may be less accurate" (pipeline warnings) only in developer mode
+  const unscaled = r.scale_source === 'none', warned = isDev() && (r.warnings || []).length > 0;
+  $('#notice').textContent = unscaled ? "We couldn't work out the real size. Enter the known height under Options and scan again."
+    : 'This measurement may be less accurate. See “View more details”.';
+  $('#notice').classList.toggle('hidden', !unscaled && !warned);
+  $('#gt').textContent = gt ? 'Actual size: human-annotated 3D box (Google Objectron). W = longer footprint side, D = shorter, H = height above the floor.' : 'W = longer footprint side, D = shorter, H = height above the floor.';
+}
 function showResult(r) {
   $('#result').classList.remove('hidden');
   const d = r.dims_cm;
@@ -437,20 +467,9 @@ function showResult(r) {
   $('#rlabel').textContent = ((r.label || '').replace(/\s*\(.*\)\s*$/, '') || 'Measured size') + scaled;
   const src = { 'da3-metric': 'metric scale from DA3-metric', 'known-height': 'scaled to the given height', 'none': 'NO metric scale (relative units)' }[r.scale_source] || r.scale_source;
   $('#rmeta').textContent = `${r.label ? r.label + ' · ' : ''}${r.input?.n_frames_used ?? '?'} frames · ${r.n_points?.toLocaleString()} points · ${fmt(r.timing_s?.total, 1)} s · ${src}`;
-  const gt = r.gt_dims_cm;
-  $('#dimrow').innerHTML = ['w','d','h'].map(k => {
-    const name = {w:'Width', d:'Depth', h:'Height'}[k];
-    let extra = '';
-    if (gt && gt[k]) { const e = (d[k] - gt[k]) / gt[k] * 100; extra = `<span class="${errClass(e)}">Actual ${fmt(gt[k], 0)} cm · ${e >= 0 ? '+' : '−'}${fmt(Math.abs(e), 0)} %</span>`; }
-    return `<div><span>${name}</span><b>${fmt(d[k], 0)} <small>cm</small></b>${extra}</div>`;
-  }).join('');
-  $('#gt').textContent = gt ? 'Actual size: human-annotated 3D box (Google Objectron). W = longer footprint side, D = shorter, H = height above the floor.' : 'W = longer footprint side, D = shorter, H = height above the floor.';
+  lastResult = r; renderDims(r);
   const warns = r.warnings || [];
   $('#warnings').innerHTML = warns.map(w => '⚠ ' + esc(w)).join('<br>');
-  const unscaled = r.scale_source === 'none';
-  $('#notice').textContent = unscaled ? "We couldn't work out the real size. Enter the known height under Options and scan again."
-    : 'This measurement may be less accurate. See “View more details”.';
-  $('#notice').classList.toggle('hidden', !unscaled && !warns.length);
   const base = jobUrl(r.job_id) + '/files/';
   $('#strip').src = base + 'frames.jpg?' + Date.now();
   $('#preview').src = base + 'preview.jpg?' + Date.now();
@@ -460,106 +479,26 @@ function showResult(r) {
   $('#result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
-// ------------------------------------------------------------------ 3D viewer
-let V = null;   // viewer state
-const viewerColors = () => isDark()
-  ? { clear: 0x1c1c1e, grid1: 0x48484a, grid2: 0x2c2c2e }
-  : { clear: 0xffffff, grid1: 0xc7c7cc, grid2: 0xe5e5ea };
-function makeGrid(THREE) { const c = viewerColors(); return new THREE.GridHelper(6, 30, c.grid1, c.grid2); }
-function applyViewerTheme() {
-  if (!V) return;
-  V.renderer.setClearColor(viewerColors().clear);
-  V.scene.remove(V.grid); V.grid.geometry.dispose(); V.grid.material.dispose();
-  V.grid = makeGrid(V.THREE); V.scene.add(V.grid);
-}
-async function initViewer() {
-  if (V) return V;
-  let THREE, OrbitControls, PLYLoader;
-  try {
-    THREE = await import('three');
-    ({ OrbitControls } = await import('three/addons/OrbitControls.js'));
-    ({ PLYLoader } = await import('three/addons/PLYLoader.js'));
-  } catch (e) {
-    console.warn('local three.js failed, trying CDN', e);
-    THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js');
-    ({ OrbitControls } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js'));
-    ({ PLYLoader } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/PLYLoader.js'));
-  }
-  const el = $('#viewer');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setSize(el.clientWidth, el.clientHeight);
-  renderer.setClearColor(viewerColors().clear);
-  el.appendChild(renderer.domElement);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(50, el.clientWidth / el.clientHeight, 0.01, 100);
-  const controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true; controls.dampingFactor = 0.08; controls.screenSpacePanning = true;
-  const group = new THREE.Group(); scene.add(group);
-  const grid = makeGrid(THREE); scene.add(grid);
-  scene.add(new THREE.AmbientLight(0xffffff, 1));
-  const resize = () => { const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); };
-  window.addEventListener('resize', resize);
-  const tick = () => { controls.update(); renderer.render(scene, camera); requestAnimationFrame(tick); }; tick();
-  V = { THREE, OrbitControls, PLYLoader, renderer, scene, camera, controls, group, grid, el, resize, points: null, objPoints: null, objOnly: false, fitCam: null };
-  $('#btn-fit').onclick = () => V.fitCam && V.fitCam();
-  const setObjOnly = (on) => { V.objOnly = on; $('#seg-obj').classList.toggle('on', on); $('#seg-scene').classList.toggle('on', !on); applyVisibility(); };
-  $('#seg-scene').onclick = () => setObjOnly(false);
-  $('#seg-obj').onclick = () => setObjOnly(true);
-  return V;
-}
-function applyVisibility() { if (!V) return; if (V.points) V.points.visible = !V.objOnly || !V.objPoints; if (V.objPoints) V.objPoints.visible = V.objOnly; }
-function makeLabel(THREE, text, scale) {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 96; const g = c.getContext('2d');
-  g.shadowColor = 'rgba(0,0,0,0.18)'; g.shadowBlur = 8; g.shadowOffsetY = 2;
-  g.fillStyle = 'rgba(255,255,255,0.96)'; g.beginPath(); if (g.roundRect) g.roundRect(8, 14, 240, 68, 34); else g.rect(8, 14, 240, 68); g.fill();
-  g.shadowColor = 'transparent';
-  g.fillStyle = '#1c1c1e'; g.font = '600 40px Onest, -apple-system, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, 128, 49);
-  const tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
-  sp.scale.set(0.8 * scale, 0.3 * scale, 1); sp.renderOrder = 10; return sp;
+// ------------------------------------------------------------------ 3D viewer (viewer.js, shared with the Android app)
+let V = null, Vp = null;
+function applyViewerTheme() { if (V) V.setDark(isDark()); }
+function initViewer() {
+  if (!Vp) Vp = import('/static/viewer.js').then(m => m.createViewer($('#viewer'), { dark: isDark(), onError: () => { $('#preview').closest('details').open = true; } }))
+    .then(v => {
+      V = v;
+      $('#btn-fit').onclick = () => V.fit();
+      const setObjOnly = (on) => { V.setObjOnly(on); $('#seg-obj').classList.toggle('on', on); $('#seg-scene').classList.toggle('on', !on); };
+      $('#seg-scene').onclick = () => setObjOnly(false);
+      $('#seg-obj').onclick = () => setObjOnly(true);
+      return V;
+    })
+    .catch(e => { Vp = null; throw e; });
+  return Vp;
 }
 async function loadViewer(r, base) {
   let v;
   try { v = await initViewer(); } catch (e) { console.error(e); $('#viewer').innerHTML = '<div class="muted" style="padding:14px">3D viewer unavailable (' + esc(e.message) + ') — see the top and front view under “View more details”.</div>'; $('#preview').closest('details').open = true; return; }
-  const { THREE, PLYLoader, group } = v;
-  while (group.children.length) { const o = group.children.pop(); o.geometry?.dispose?.(); o.material?.dispose?.(); }
-  v.points = v.objPoints = null;
-  // gravity alignment: rotate world so the floor normal becomes +Y, put the box centre at the origin (floor at y=0)
-  const n = new THREE.Vector3(...r.floor.normal).normalize();
-  const q = new THREE.Quaternion().setFromUnitVectors(n, new THREE.Vector3(0, 1, 0));
-  const c = new THREE.Vector3(...r.box.center).applyQuaternion(q);
-  const [bw, bd, bh] = r.box.size_m;
-  group.quaternion.copy(q);
-  group.position.set(-c.x, bh / 2 - c.y, -c.z);
-  // box wireframe
-  const E = [[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[2,6],[3,7]];
-  const pos = []; E.forEach(([a, b]) => { pos.push(...r.box.corners[a], ...r.box.corners[b]); });
-  const bg = new THREE.BufferGeometry(); bg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  group.add(new THREE.LineSegments(bg, new THREE.LineBasicMaterial({ color: 0x007aff, linewidth: 2 })));
-  // labels at edge midpoints (world coords; group transform applies)
-  const C = r.box.corners.map(p => new THREE.Vector3(...p));
-  const mid = (a, b) => C[a].clone().add(C[b]).multiplyScalar(0.5);
-  const labScale = Math.max(bw, bd, bh) * 0.5;
-  const lw = makeLabel(THREE, `W ${fmt(r.dims_cm.w, 0)} cm`, labScale); lw.position.copy(mid(0, 1)); group.add(lw);
-  const ld = makeLabel(THREE, `D ${fmt(r.dims_cm.d, 0)} cm`, labScale); ld.position.copy(mid(1, 3)); group.add(ld);
-  const lh = makeLabel(THREE, `H ${fmt(r.dims_cm.h, 0)} cm`, labScale); lh.position.copy(mid(0, 4)); group.add(lh);
-  // camera fit
-  const R = Math.max(bw, bd, bh);
-  v.fitCam = () => { v.camera.position.set(R * 1.6, bh / 2 + R * 1.1, R * 2.0); v.controls.target.set(0, bh / 2, 0); v.camera.near = R / 100; v.camera.far = R * 60; v.camera.updateProjectionMatrix(); v.controls.update(); };
-  v.fitCam(); v.grid.position.y = 0; v.resize();
-  // point clouds
-  const loader = new PLYLoader();
-  const psize = Math.max(0.004, R * 0.006);
-  const addPts = (geom, isObj) => {
-    geom.computeBoundingSphere();
-    const mat = new THREE.PointsMaterial({ size: psize, vertexColors: geom.hasAttribute('color'), sizeAttenuation: true });
-    const pts = new THREE.Points(geom, mat); group.add(pts);
-    if (isObj) v.objPoints = pts; else v.points = pts;
-    applyVisibility();
-  };
-  loader.load(base + 'points.ply', (g) => addPts(g, false), undefined, (e) => { console.error('ply', e); $('#preview').closest('details').open = true; });
-  loader.load(base + 'object.ply', (g) => addPts(g, true), undefined, () => {});
+  v.show(r, base);
 }
 
 // ------------------------------------------------------------------ samples & recent scans
@@ -567,7 +506,7 @@ async function loadSamples() {
   try {
     const { samples } = await (await fetch('/api/samples')).json();
     if (!samples.length) { $('#samplelist').innerHTML = '<span class="muted">No examples available.</span>'; return; }
-    $('#samplelist').innerHTML = samples.map(s => `<div class="sample"><img src="${esc(s.thumb_url)}" alt=""><div class="t">${esc((s.title || s.id).replace(/\s*\(.*\)\s*$/, ''))}</div><div class="g">${s.gt_dims_cm ? `Actual ${fmt(s.gt_dims_cm.w,0)} × ${fmt(s.gt_dims_cm.d,0)} × ${fmt(s.gt_dims_cm.h,0)} cm` : ''}</div><button class="btn tinted small" data-id="${esc(s.id)}">Measure</button></div>`).join('');
+    $('#samplelist').innerHTML = samples.map(s => `<div class="sample"><img src="${esc(s.thumb_url)}" alt=""><div class="t">${esc((s.title || s.id).replace(/\s*\(.*\)\s*$/, ''))}</div><div class="g">${s.gt_dims_cm && isDev() ? `Actual ${fmt(s.gt_dims_cm.w,0)} × ${fmt(s.gt_dims_cm.d,0)} × ${fmt(s.gt_dims_cm.h,0)} cm` : ''}</div><button class="btn tinted small" data-id="${esc(s.id)}">Measure</button></div>`).join('');
     $('#samplelist').querySelectorAll('button').forEach(b => b.onclick = async () => {
       b.disabled = true; showProgress('Starting…', 0.1);
       try { const r = await (await fetch('/api/scan/sample', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sample_id: b.dataset.id }) })).json();
