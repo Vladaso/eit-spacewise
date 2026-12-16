@@ -1,6 +1,5 @@
 @echo off
 rem Builds (if needed), installs and launches SpaceWise on the connected phone or emulator (USB debugging on).
-rem The ARCore flow is inside the app under ••• → AR measure (beta).
 setlocal
 cd /d "%~dp0.."
 set "ADB=adb"
@@ -27,6 +26,6 @@ if errorlevel 1 ( echo Install failed. & pause & exit /b 1 )
 
 echo Launching...
 "%ADB%" shell am start -n dk.sdu.eit.furnituremeasure/.spacewise.MainActivity
-echo Done. Use tools\logcat.cmd to watch the log.
+echo Done.
 endlocal
 pause

@@ -76,7 +76,6 @@ import kotlinx.coroutines.delay
 class ScreenActions(
     val record: () -> Unit,
     val pick: () -> Unit,
-    val openArMeasure: () -> Unit,
     val openLink: (String) -> Unit,
 )
 
@@ -113,7 +112,7 @@ fun SpaceWiseScreen(s: UiState, vm: SpaceWiseViewModel, act: ScreenActions) {
                         contentAlignment = Alignment.Center,
                     ) { Text("•••", color = c.acc, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
                     SettingsMenu(menuOpen, { menuOpen = false }, s, vm, onHistory = { menuOpen = false; vm.refreshHistory(); historyOpen = true },
-                        onServer = { menuOpen = false; serverDialog = true }, onAr = { menuOpen = false; act.openArMeasure() })
+                        onServer = { menuOpen = false; serverDialog = true })
                 }
             }
             s.health.banner?.let { b ->
@@ -154,7 +153,7 @@ fun SpaceWiseScreen(s: UiState, vm: SpaceWiseViewModel, act: ScreenActions) {
 
 // -------------------------------------------------------------------- ••• menu
 @Composable
-private fun SettingsMenu(open: Boolean, onClose: () -> Unit, s: UiState, vm: SpaceWiseViewModel, onHistory: () -> Unit, onServer: () -> Unit, onAr: () -> Unit) {
+private fun SettingsMenu(open: Boolean, onClose: () -> Unit, s: UiState, vm: SpaceWiseViewModel, onHistory: () -> Unit, onServer: () -> Unit) {
     val c = LocalIos.current
     DropdownMenu(open, onClose, containerColor = c.card, shape = RoundedCornerShape(14.dp), modifier = Modifier.widthIn(min = 260.dp)) {
         DropdownMenuItem(
@@ -178,8 +177,6 @@ private fun SettingsMenu(open: Boolean, onClose: () -> Unit, s: UiState, vm: Spa
         MenuRow("History", "›", onHistory)
         HorizontalDivider(color = c.sep, thickness = 0.5.dp)
         MenuRow("Server address", "›", onServer)
-        HorizontalDivider(color = c.sep, thickness = 0.5.dp)
-        MenuRow("AR measure (beta)", "›", onAr)
         Spacer(Modifier.height(8.dp).fillMaxWidth().background(c.bg))
         DropdownMenuItem(
             text = { Text("Scanner", fontSize = 17.sp, color = c.fg) }, onClick = {},

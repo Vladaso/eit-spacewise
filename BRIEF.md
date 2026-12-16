@@ -12,6 +12,9 @@ Every statement comes from a file in this repo or from the facts Kowalski put in
 > `docs\history\`; `scan\scripts\dev_*.py` → `scan\scripts\dev\`; `launch-claude.cmd` and `scan\bonus\` removed.
 > Machine-specific values (WSL distro, user, folders, the phone URL) now live in git-ignored local configs
 > (`demo\config.local.cmd`, `scan\config.local.sh`).
+> **16 Dec 2026:** the ARCore app described below (FurniScan: `ar\`, `measure\`, `data\`, `ui\`, Google's sample
+> renderer, its 39 tests and `tools\` except `install.cmd`) was removed; `app\` is now the SpaceWise client of the
+> scan server (`docs\architecture.md`, ADR-010/011). The FurniScan code is in git history before that commit.
 
 ## 1. What this project is
 
@@ -95,8 +98,7 @@ verified). Milestone 4 (≥ 3 real objects against a tape measure) is open: **no
 | `…\measure\OrientedBox.kt` | Convex hull + rotating calipers on the floor projection → oriented box, 1–99 % extents. |
 | `…\measure\Measurement.kt`, `Coverage.kt`, `Stats.kt` | Result + confidence label (good / ok / low); camera coverage in 10° bins; small helpers. |
 | `…\data\ScanRepository.kt` | Saves `index.json` + `<id>.jpg` + `<id>.ply` in app-private storage (no database). |
-| `…\spacewise\*.kt` | Since 11 Dec 2026 the launcher: SpaceWise main screen, the native version of the web scan page (records/uploads to the scan server, result, 3D view, History). See `docs\architecture.md` §0. |
-| `…\ui\ArMeasureActivity.kt` (was `MainActivity.kt`), `ScanScreen.kt`, `ScanViewModel.kt`, `SavedScansActivity.kt` | AR measure (beta), opened from the ••• menu: Compose UI, the state machine (Searching → Ready → Collecting → Processing → Result → Saved), saved list. |
+| `…\ui\MainActivity.kt`, `ScanScreen.kt`, `ScanViewModel.kt`, `SavedScansActivity.kt` | Compose UI, the state machine (Searching → Ready → Collecting → Processing → Result → Saved), saved list. |
 | `app\src\main\java\com\google\ar\core\examples\…` | Google's sample renderer (Apache 2.0), reused. |
 | `app\src\test\…\OrientedBoxTest.kt`, `ObjectSegmenterTest.kt` | The 13 unit tests (7 + 6) on synthetic boxes and clouds. |
 | `docs\furniscan-brief-2026-10-22.md` | The original task brief Kowalski gave Claude Code on 22 Oct (idea, course dates, MVP definition, milestones). |

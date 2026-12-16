@@ -1,9 +1,7 @@
 package dk.sdu.eit.furnituremeasure.spacewise
 
-import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
@@ -17,16 +15,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dk.sdu.eit.furnituremeasure.ui.ArMeasureActivity
 import java.io.File
 
 /**
  * SpaceWise main screen: the native version of the web scan page (scan/web/index.html).
  * Records a video with the camera app (or picks files / an example), sends it to the scan server and shows
- * the measured size, the 3D view and the history. The on-device ARCore flow is under ••• → AR measure (beta).
+ * the measured size, the 3D view and the history.
  */
 class MainActivity : ComponentActivity() {
     private val vm: SpaceWiseViewModel by viewModels()
@@ -35,9 +31,6 @@ class MainActivity : ComponentActivity() {
     private val capture = registerForActivityResult(ActivityResultContracts.CaptureVideo()) { ok ->
         val uri = captureUri
         if (ok && uri != null) vm.onPicked(listOf(ScanClient.describe(contentResolver, uri, "video.mp4").copy(mime = "video/mp4")))
-    }
-    private val cameraPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) launchCamera() else toast("SpaceWise needs the camera to record a video.")
     }
     private val picker = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(20)) { uris ->
         if (uris.isNotEmpty()) vm.onPicked(uris.mapIndexed { i, u -> ScanClient.describe(contentResolver, u, "file$i") })
@@ -50,7 +43,6 @@ class MainActivity : ComponentActivity() {
         val actions = ScreenActions(
             record = ::record,
             pick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageAndVideo)) },
-            openArMeasure = { startActivity(Intent(this, ArMeasureActivity::class.java)) },
             openLink = { url ->
                 try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } catch (_: ActivityNotFoundException) { toast("No app can open $url") }
             },
@@ -70,13 +62,11 @@ class MainActivity : ComponentActivity() {
         captureUri?.let { outState.putString("captureUri", it.toString()) }
     }
 
-    /** The manifest declares CAMERA (for AR measure), so the camera app intent also needs it granted. */
+    /**
+     * Records with the system camera app into a cache file shared through the FileProvider. The app does not
+     * declare the CAMERA permission, so no permission prompt is needed for the camera intent.
+     */
     private fun record() {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) launchCamera()
-        else cameraPermission.launch(Manifest.permission.CAMERA)
-    }
-
-    private fun launchCamera() {
         val dir = File(cacheDir, "captures").apply { mkdirs() }
         dir.listFiles()?.filter { System.currentTimeMillis() - it.lastModified() > 24 * 3600_000L }?.forEach { it.delete() }
         val f = File(dir, "scan-${System.currentTimeMillis()}.mp4")

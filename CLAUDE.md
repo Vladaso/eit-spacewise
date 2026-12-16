@@ -7,12 +7,13 @@ user, runtime folder, local paths); read it too.
 
 ## Layout — two parts
 
-- **FurniScan**, the native Android app: `app\`, the root Gradle files, `docs\`, `tools\`, `FurniScan-debug.apk`
-  (local build artefact).
+- **SpaceWise Android app**, a native client of the scan server: `app\`, the root Gradle files,
+  `tools\install.cmd`, `FurniScan-debug.apk` (old local build artefact). The original on-device ARCore app
+  ("FurniScan") was removed on 16 Dec 2026 (ADR-011); it is only in git history.
 - **Web scan**, the cross-platform demo: `scan\` (Python package `eitscan`, FastAPI server, `web\index.html`,
   Depth Anything 3 on a laptop GPU). `demo\` holds its Windows launchers.
-- `docs\` holds the documentation of both tracks (FurniScan scoping/requirements/architecture/decisions/
-  validation, `web-scan-notes.md`, `existing-solutions.md`, `demo-script.md`) and `docs\history\`.
+- `docs\` holds the documentation (app architecture and decisions; scoping/requirements/validation of the
+  original ARCore plan; `web-scan-notes.md`, `existing-solutions.md`, `demo-script.md`) and `docs\history\`.
 - `sources\` (course material) and `tasks\` (task briefs for agent sessions) are local-only and git-ignored.
 
 ## Rules for the whole repo
@@ -27,10 +28,12 @@ user, runtime folder, local paths); read it too.
 - Document as you go in `docs/` (scoping, architecture, requirements, validation, decisions) — these feed the
   EiT technical implementation report due 23 Dec 2026.
 
-## Rules for FurniScan
+## Rules for the Android app
 
-- Stack: Kotlin, ARCore Depth/Raw Depth, Jetpack Compose, Gradle wrapper. Windows 11, JDK 17, Android SDK at
-  `%LOCALAPPDATA%\Android\Sdk`, no Android Studio.
+- Stack: Kotlin, Jetpack Compose, Gradle wrapper; networking with HttpURLConnection + org.json (no ARCore, no
+  extra network libraries). Windows 11, JDK 17, Android SDK at `%LOCALAPPDATA%\Android\Sdk`, no Android Studio.
+- It is a client of the scan server and mirrors `scan\web\index.html`: keep the two in step (same wording,
+  settings and API); the 3D view is the server's `web\viewer.html`.
 - Build and test: `gradlew.bat assembleDebug testDebugUnitTest lintDebug`; it must stay green.
 - Milestone records are in `docs\history\milestones\`; write `04-validated.md` there only when milestone 4 is
   really reached (validation table filled with real measurements).

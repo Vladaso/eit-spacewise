@@ -5,18 +5,20 @@ Film a piece of furniture with a phone for a few seconds and get its **width × 
 uses *your own* furniture — scan it, then place it in AR. Course: Experts in Teams — Exploring Entrepreneurship
 (EXS-EE, E26), SDU Sønderborg.
 
-## Two tracks, and why both exist
+## Two clients, one scan server
 
-| | Web scan (`scan\`) | FurniScan (`app\` + root Gradle files) |
+| | Web page (`scan\web\`) | SpaceWise Android app (`app\` + root Gradle files) |
 |---|---|---|
-| What | Web page + GPU server: Depth Anything 3, FastAPI, three.js viewer | Native Android app: Kotlin, Jetpack Compose, ARCore Raw Depth |
-| Phones | Any phone with a browser (iOS Safari, Android Chrome) — **the iOS route** | Android phones with ARCore + Depth API |
-| Needs | A PC with an NVIDIA GPU (≥ 8 GB) reachable over HTTPS | Nothing but the phone (on-device, offline) |
-| State | Runs end to end; 3 Objectron chairs with ground truth, mean error ≈ 9.6 % | Builds, 39 JVM unit tests green; never run on a real ARCore phone (validation open) |
+| What | Served by the scan server; three.js viewer | Native Kotlin + Jetpack Compose client with the same design and API |
+| Phones | Any phone with a browser (iOS Safari, Android Chrome) | Android 7.0+ (also the emulator) |
+| Both need | The scan server (`scan\`: FastAPI + Depth Anything 3 on a PC with an NVIDIA GPU), reachable over HTTPS (Tailscale) | |
+| State | Runs end to end; 3 Objectron chairs with ground truth, mean error ≈ 9.6 % | Runs end to end in the emulator; not yet tried on a real phone |
 
-FurniScan was the first plan (22 Oct): measure on the phone with ARCore depth. ARCore depth is Android-only and
-the technical lead's phone is not on Google's ARCore device list, so the web scan (9 Nov) moves the reconstruction to a
-laptop GPU and works from any phone browser, including iPhones.
+History: the first plan (22 Oct) was **FurniScan**, a native app that measured on the phone with ARCore Raw Depth.
+It built and passed 39 unit tests but never ran on a phone (the technical lead's phone is not on Google's ARCore
+list, and ARCore does not exist on iPhones). The web scan (9 Nov) moved the reconstruction to a GPU server; on
+11 Dec the Android app became a client of that server, and on 16 Dec 2026 the ARCore code was removed
+(`docs\decisions.md` ADR-011; the code is in git history before that commit).
 
 ## Architecture
 
@@ -33,39 +35,37 @@ flowchart LR
   R --> V[three.js viewer<br/>W × D × H in cm]
 ```
 
-FurniScan does the same on the phone: ARCore raw depth frames → voxel accumulator → floor removal and flood fill
-from the tapped point → convex hull + rotating calipers → box in AR (`docs\architecture.md`).
+The Android app is a second client of the same server (`docs\architecture.md`).
 
 ## Repository map
 
 | Path | What |
 |---|---|
-| `app\`, `build.gradle.kts`, `settings.gradle.kts`, `gradle\`, `gradlew.bat` | FurniScan Android app (Google's ARCore sample renderer under `app\src\main\java\com\google\`, Apache-2.0) |
-| `tools\` | FurniScan helpers: `check_arcore.cmd`, `install.cmd`, `logcat.cmd`, `pull_scans.cmd`, `analyze_cloud.py` |
+| `app\`, `build.gradle.kts`, `settings.gradle.kts`, `gradle\`, `gradlew.bat` | SpaceWise Android app (client of the scan server) |
+| `tools\install.cmd` | Build if needed, install on the connected phone/emulator and launch |
 | `scan\` | Web scan: Python package `eitscan`, `web\index.html`, `scripts\`, `tests\`, `samples\`, `fallback\` — see `scan\README.md` |
 | `demo\` | Windows launchers that sync `scan\` into WSL2 and start/stop/check the server — see `demo\README.md` |
-| `docs\` | Scoping, requirements, architecture, decisions, validation (FurniScan); `web-scan-notes.md`, `existing-solutions.md`, `demo-script.md`; `history\` = old task briefs, milestones, hand-over |
+| `docs\` | Architecture and decisions (app); scoping, requirements and validation of the original ARCore plan; `web-scan-notes.md`, `existing-solutions.md`, `demo-script.md`; `history\` = old task briefs, milestones, hand-over |
 | `BRIEF.md` | Project brief written for the 9 Nov supervision meeting (snapshot; how it was built, glossary, numbers) |
 | `CLAUDE.md` | Rules for AI coding-agent sessions in this repo |
 
 ## Requirements
 
-- **App:** Windows 11 (or any OS with the Android toolchain), JDK 17, Android SDK with platform 36 (`compileSdk`/`targetSdk` 36, `minSdk` 24); Gradle comes with the wrapper. A phone with ARCore Depth support to actually measure.
+- **App:** Windows 11 (or any OS with the Android toolchain), JDK 17, Android SDK with platform 36 (`compileSdk`/`targetSdk` 36, `minSdk` 24); Gradle comes with the wrapper. The app needs the scan server to measure.
 - **Scan server:** Linux or WSL2 (Ubuntu), NVIDIA GPU with ≥ 8 GB VRAM, CUDA 12.x driver, Python 3.12, `uv`, `git`.
   Disk ≈ 11 GB (Python env ~8 GB, model checkpoints ~3 GB); RAM ≈ 3 GB for the server.
 - **Phone access to the server:** the browser camera needs HTTPS, e.g. via Tailscale Serve.
 
-## FurniScan — build, test, install
+## Android app — build, test, install
 
 ```bat
 gradlew.bat assembleDebug testDebugUnitTest lintDebug
-tools\check_arcore.cmd   :: not run here (no ARCore phone): phone model, Google Play Services for AR installed?
-tools\install.cmd        :: not run here: build if needed, adb install -r, launch
+tools\install.cmd        :: build if needed, adb install -r, launch on the phone or emulator
 ```
 
-The first line was run on 29 Nov 2026: build, 39 unit tests and lint green. The APK is
-`app\build\outputs\apk\debug\app-debug.apk`. The validation protocol is `docs\validation.md` (table empty until
-real measurements exist).
+Run on 16 Dec 2026: build, 9 unit tests and lint green. The APK is `app\build\outputs\apk\debug\app-debug.apk`.
+The server address defaults to `http://10.0.2.2:8787/` (the emulator's host PC); on a phone set it in the app
+(••• → Server address) or with `spacewise.serverUrl=` in `local.properties`.
 
 ## Web scan — set up and run
 
@@ -119,7 +119,7 @@ real chair with the phone. If the GPU server cannot run, the pre-computed result
 
 | What | Command | Last run |
 |---|---|---|
-| App unit tests + lint | `gradlew.bat testDebugUnitTest lintDebug` | 29 Nov: 39 tests, 0 failures |
+| App unit tests + lint | `gradlew.bat testDebugUnitTest lintDebug` | 16 Dec: 9 tests, 0 failures |
 | Scan unit tests (no GPU) | `.venv/bin/python -m unittest discover -s tests -v` (in `scan\`) | 29 Nov: 15 OK |
 | UI smoke test (jsdom) | from `scan/tmp/uitest` with jsdom installed: `node ../../scripts/uitest.mjs http://127.0.0.1:8787` | 29 Nov: 18/18 |
 | Samples vs ground truth | "Try a demo sample" ×3 via `POST /api/scan/sample`; or `.venv/bin/python scripts/run_samples.py` (not run here) | 29 Nov: mean error 9.66 % |
@@ -146,7 +146,7 @@ Windows launchers: `EIT_WSL_DISTRO`, `EIT_WSL_USER`, `EIT_WSL_DIR`, `EIT_WSL_UNC
 - Web scan: dimensions are systematically 5–15 % small (point-cloud edges are trimmed); scale comes from a
   monocular metric model unless the user types a known height; one object per video; needs a visible floor;
   one GPU job at a time. Recording on iOS Safari is implemented but was not tested on a real iPhone.
-- FurniScan: never run on a real ARCore device; accuracy unvalidated.
+- Android app: tested in the emulator only.
 - The server is a demo: no authentication; publish it only on a private network (tailnet).
 
 ## Licences
@@ -154,7 +154,7 @@ Windows launchers: `EIT_WSL_DISTRO`, `EIT_WSL_USER`, `EIT_WSL_DIR`, `EIT_WSL_UNC
 Project code: no licence chosen yet (all rights reserved by the authors until the group decides). Third-party:
 Depth Anything 3 code and `DA3METRIC-LARGE` weights Apache-2.0, **`DA3-LARGE-1.1` weights CC BY-NC 4.0
 (non-commercial use only)**; Objectron sample clips: Computational Use of Data Agreement C-UDA-1.0
-(`scan\samples\README.md`); three.js (vendored in `scan\web\vendor`) MIT; ARCore sample helpers Apache-2.0;
+(`scan\samples\README.md`); three.js (vendored in `scan\web\vendor`) MIT; Onest font SIL OFL 1.1;
 `scan\lib\libusb-1.0.so.0` LGPL-2.1+ (`scan\lib\README.md`).
 
 ## Team and how this was made

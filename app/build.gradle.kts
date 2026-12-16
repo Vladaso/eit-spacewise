@@ -64,7 +64,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.10.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
-    implementation("com.google.ar:core:1.57.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

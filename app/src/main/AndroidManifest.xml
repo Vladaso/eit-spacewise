@@ -1,14 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- SpaceWise (main screen) talks to the web scan server; AR measure (beta) uses the camera directly. -->
+    <!-- SpaceWise talks to the scan server. Videos are recorded with the system camera app, so the app itself
+         needs no CAMERA permission. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.CAMERA" />
-
-    <!-- Neither is required any more: the main flow records with the system camera app and measures on the server. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <uses-feature android:name="android.hardware.camera.ar" android:required="false" />
-    <uses-feature android:glEsVersion="0x00030000" android:required="true" />
 
     <application
         android:allowBackup="false"
@@ -28,19 +24,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name=".ui.ArMeasureActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
-            android:exported="false"
-            android:label="@string/ar_measure_name"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.FurniScan" />
-
-        <activity
-            android:name=".ui.SavedScansActivity"
-            android:exported="false"
-            android:theme="@style/Theme.FurniScan" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files"
@@ -50,8 +33,5 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
-
-        <!-- ARCore is only needed for AR measure (beta); the activity asks to install it when opened. -->
-        <meta-data android:name="com.google.ar.core" android:value="optional" />
     </application>
 </manifest>

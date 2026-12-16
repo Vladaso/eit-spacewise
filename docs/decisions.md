@@ -101,3 +101,21 @@ Format: context → decision → consequences. Newest at the bottom. Dates are 2
   them. Verified 11 Dec 2026 in the emulator: example "Bar chair" 48 × 42 × 98 cm (actual 51 × 47 × 102), the
   armchair sample video uploaded through the Photo Picker 78 × 62 × 70 cm, History, dark mode, Scene/Object.
   `[CHECK: record-and-upload on the Pixel 6a over Tailscale not yet tried]`
+
+## ADR-011 · 16 Dec 2026 · Remove ARCore and the on-device measuring code
+- **Context.** Since ADR-010 the app measures through the scan server; the ARCore flow ("AR measure (beta)")
+  only remained as an extra menu item. It never ran on a phone (the development phone is not ARCore-certified,
+  ARCore does not run in the emulator and does not exist on iPhones) and it kept a large amount of code and
+  permissions in the app: Google's sample renderer, OpenGL shaders and assets, the voxel/segmentation/box code,
+  local scan storage, the CAMERA permission and the ARCore dependency.
+- **Decision.** Remove all of it: packages `ar`, `measure`, `data`, `ui`, `com.google.ar.core.examples`,
+  `assets/`, their 39 unit tests, the ARCore dependency and manifest entries (camera.ar, GLES 3, CAMERA,
+  `com.google.ar.core` meta-data, the two AR activities and their theme), and the ARCore-only tools
+  (`check_arcore.cmd`, `logcat.cmd`, `pull_scans.cmd`, `analyze_cloud.py`). The app records with the system
+  camera app, which needs no CAMERA permission when the app does not declare it, so the permission prompt is
+  gone too. The Gradle project is renamed "SpaceWise"; the application id stays so existing installs update.
+- **Consequences.** One measuring pipeline (the server's) for the web page and the app; the app only asks for
+  INTERNET; the debug APK is 11 MB; 9 unit tests remain (`ApiJsonTest`). The on-device design and its rationale
+  (ADR-001 … ADR-009) stay documented in `docs/history/furniscan-architecture.md` and in git history, should an
+  offline/on-device mode be wanted again (it would remove server cost and privacy concerns, see the report's next
+  steps).

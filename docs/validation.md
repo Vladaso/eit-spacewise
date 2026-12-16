@@ -1,5 +1,9 @@
 # Validation — protocol and results
 
+> **Historical (original ARCore plan).** This document describes the on-device ARCore MVP ("FurniScan") planned on
+> 22 Oct 2026. That app was removed on 16 Dec 2026 (ADR-011); SpaceWise now measures on the scan server
+> (`docs/web-scan-notes.md`, `docs/architecture.md`).
+
 Target (NFR-1): median absolute error ≤ 5 cm per axis on chair / table / sofa at 1–3 m, normal indoor light.
 **No measurements have been run yet** (no phone connected on 22 Oct 2026). The results table is empty on
 purpose — only real runs go in here (BRIEF §8: do not fabricate validation results).

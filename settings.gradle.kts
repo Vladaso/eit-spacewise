@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FurniScan"
+rootProject.name = "SpaceWise"
 include(":app")

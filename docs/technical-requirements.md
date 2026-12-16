@@ -1,5 +1,9 @@
 # Technical requirements — furniture measuring MVP
 
+> **Historical (original ARCore plan).** This document describes the on-device ARCore MVP ("FurniScan") planned on
+> 22 Oct 2026. That app was removed on 16 Dec 2026 (ADR-011); SpaceWise now measures on the scan server
+> (`docs/web-scan-notes.md`, `docs/architecture.md`).
+
 Group 7 · EXS-EE 2026 · v1.0, 22 Oct 2026. Extends the Assignment 2 draft; the "Validation" column is what
 `docs/validation.md` and `milestones/04-validated.md` have to prove. Status: ☐ open · ◐ implemented, not yet
 validated on device · ☑ validated.

@@ -1,5 +1,9 @@
 # Scoping — "scan furniture, get its dimensions" MVP
 
+> **Historical (original ARCore plan).** This document describes the on-device ARCore MVP ("FurniScan") planned on
+> 22 Oct 2026. That app was removed on 16 Dec 2026 (ADR-011); SpaceWise now measures on the scan server
+> (`docs/web-scan-notes.md`, `docs/architecture.md`).
+
 EiT 2026 · EXS-EE · Group 7 · technical lead for this MVP: Vladimír Jakabovič
 Written 22 Oct 2026. Feeds the technical implementation report (final deliverables 23 Dec 2026).
 
