@@ -95,7 +95,8 @@ verified). Milestone 4 (≥ 3 real objects against a tape measure) is open: **no
 | `…\measure\OrientedBox.kt` | Convex hull + rotating calipers on the floor projection → oriented box, 1–99 % extents. |
 | `…\measure\Measurement.kt`, `Coverage.kt`, `Stats.kt` | Result + confidence label (good / ok / low); camera coverage in 10° bins; small helpers. |
 | `…\data\ScanRepository.kt` | Saves `index.json` + `<id>.jpg` + `<id>.ply` in app-private storage (no database). |
-| `…\ui\MainActivity.kt`, `ScanScreen.kt`, `ScanViewModel.kt`, `SavedScansActivity.kt` | Compose UI, the state machine (Searching → Ready → Collecting → Processing → Result → Saved), saved list. |
+| `…\spacewise\*.kt` | Since 11 Dec 2026 the launcher: SpaceWise main screen, the native version of the web scan page (records/uploads to the scan server, result, 3D view, History). See `docs\architecture.md` §0. |
+| `…\ui\ArMeasureActivity.kt` (was `MainActivity.kt`), `ScanScreen.kt`, `ScanViewModel.kt`, `SavedScansActivity.kt` | AR measure (beta), opened from the ••• menu: Compose UI, the state machine (Searching → Ready → Collecting → Processing → Result → Saved), saved list. |
 | `app\src\main\java\com\google\ar\core\examples\…` | Google's sample renderer (Apache 2.0), reused. |
 | `app\src\test\…\OrientedBoxTest.kt`, `ObjectSegmenterTest.kt` | The 13 unit tests (7 + 6) on synthetic boxes and clouds. |
 | `docs\furniscan-brief-2026-10-22.md` | The original task brief Kowalski gave Claude Code on 22 Oct (idea, course dates, MVP definition, milestones). |

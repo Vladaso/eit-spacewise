@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -5,6 +6,15 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
+
+// Scan server the app talks to by default. The emulator reaches the PC at 10.0.2.2; for a phone put
+// spacewise.serverUrl=https://<your-pc>.<tailnet>.ts.net:8443/ into local.properties (git-ignored).
+// It can also be changed in the app (••• → Server address).
+val localProps = Properties().apply {
+    val f = rootProject.file("local.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+val defaultServerUrl: String = localProps.getProperty("spacewise.serverUrl") ?: "http://10.0.2.2:8787/"
 
 android {
     namespace = "dk.sdu.eit.furnituremeasure"
@@ -15,7 +25,8 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1"
+        versionName = "0.2"
+        buildConfigField("String", "DEFAULT_SERVER_URL", "\"" + defaultServerUrl + "\"")
     }
 
     buildTypes {
@@ -32,6 +43,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

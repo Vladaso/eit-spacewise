@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SpaceWise 3D viewer</title>
+<!-- Full-bleed 3D viewer for one job, embedded by the Android app (WebView).
+     /static/viewer.html?job=<id>&theme=light|dark
+     The app drives it through window.spacewise = { setObjOnly(bool), fit(), setDark(bool) }. -->
+<style>
+  @font-face { font-family: "Onest"; src: url(/static/vendor/fonts/Onest-Variable-latin.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font: 15px Onest, -apple-system, system-ui, sans-serif; color: #8e8e93; }
+  html.dark, html.dark body { background: #1c1c1e; }
+  #v { position: fixed; inset: 0; touch-action: none; }
+  #msg { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px; pointer-events: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/static/vendor/three.module.js", "three/addons/": "/static/vendor/" } }
+</script>
+</head>
+<body>
+<div id="v"></div>
+<div id="msg">Loading 3D view…</div>
+<script type="module">
+const q = new URLSearchParams(location.search);
+const job = q.get('job');
+let dark = q.get('theme') === 'dark';
+document.documentElement.classList.toggle('dark', dark);
+const msg = document.getElementById('msg');
+let viewer = null, objOnly = q.get('obj') === '1';
+window.spacewise = {
+  setObjOnly(on) { objOnly = !!on; viewer && viewer.setObjOnly(objOnly); },
+  fit() { viewer && viewer.fit(); },
+  setDark(on) { dark = !!on; document.documentElement.classList.toggle('dark', dark); viewer && viewer.setDark(dark); },
+};
+(async () => {
+  try {
+    if (!job) throw new Error('no job given');
+    const res = await fetch('/api/jobs/' + encodeURIComponent(job));
+    if (!res.ok) throw new Error('scan not found (' + res.status + ')');
+    const j = await res.json();
+    if (j.status !== 'done' || !j.result) throw new Error('scan not finished');
+    try { await document.fonts.load('600 40px Onest'); } catch (e) {}
+    const { createViewer } = await import('/static/viewer.js');
+    viewer = await createViewer(document.getElementById('v'), { dark, onError: () => { msg.textContent = 'Point cloud unavailable.'; } });
+    viewer.show(j.result, '/api/jobs/' + encodeURIComponent(job) + '/files/');
+    viewer.setObjOnly(objOnly);
+    msg.textContent = '';
+  } catch (e) {
+    console.error(e);
+    msg.textContent = '3D view unavailable (' + e.message + ').';
+  }
+})();
+</script>
+</body>
+</html>

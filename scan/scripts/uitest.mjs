@@ -44,8 +44,8 @@ const results = [];
 const check = (name, ok, extra = "") => { results.push([name, ok]); console.log((ok ? "PASS " : "FAIL ") + name + (extra ? "  " + extra : "")); };
 
 // 1. health + samples + gallery render
-await waitFor(() => /GPU ready|loading model|model error/.test($("#health").textContent), "health text");
-check("health badge", /GPU ready/.test($("#health").textContent), $("#health").textContent);
+await waitFor(() => /^(Ready|Starting…|Problem|Offline)$/.test($("#health").textContent), "health text");
+check("health badge", /^Ready$/.test($("#health").textContent) && /GPU ready/.test($("#health").title), $("#health").textContent + " | " + $("#health").title);
 const sampleButtons = await waitFor(() => { const b = w.document.querySelectorAll("#samplelist button"); return b.length ? b : null; }, "sample buttons");
 check("samples listed", sampleButtons.length === 3, `${sampleButtons.length} buttons; first card: ${$("#samplelist .sample .t")?.textContent}`);
 await waitFor(() => w.document.querySelectorAll("#gallerylist .gitem").length > 0, "gallery items");
@@ -55,12 +55,17 @@ check("gallery rendered", w.document.querySelectorAll("#gallerylist .gitem").len
 const btn = Array.from(sampleButtons).find((b) => b.dataset.id === "chair-3");
 btn.click();
 await waitFor(() => !$("#progress").classList.contains("hidden"), "progress card");
-check("progress card shown", /queu|wait|extract|reconstruct|…/.test($("#stagetext").textContent), $("#stagetext").textContent);
+check("progress card shown", /queu|wait|extract|reconstruct|starting|…/i.test($("#stagetext").textContent), $("#stagetext").textContent);
 await waitFor(() => !$("#result").classList.contains("hidden") && /×/.test($("#dims").textContent), "result card", 180000);
 const dims = $("#dims").textContent;
-check("dims rendered", /\d+\.\d × \d+\.\d × \d+\.\d/.test(dims), dims);
-check("GT row rendered", /GT 49\.0 cm/.test($("#dimrow").textContent), $("#dimrow").textContent.replace(/\s+/g, " ").slice(0, 160));
-check("meta line", /frames · [\d,]+ points/.test($("#rmeta").textContent), $("#rmeta").textContent);
+check("dims rendered", /\d+ × \d+ × \d+/.test(dims), dims);
+check("actual size hidden without developer mode", !/Actual/.test($("#dimrow").textContent + $("#samplelist").textContent), $("#dimrow").textContent.replace(/\s+/g, " ").slice(0, 160));
+$("#devtoggle").checked = true;
+$("#devtoggle").dispatchEvent(new w.Event("change"));
+check("GT row rendered", /Actual 49 cm/.test($("#dimrow").textContent), $("#dimrow").textContent.replace(/\s+/g, " ").slice(0, 160));
+await waitFor(() => /Actual 49 × 47 × 71 cm/.test($("#samplelist").textContent), "example sizes", 10000).catch(() => {});   // loadSamples() re-renders
+check("developer mode shows example sizes", /Actual 49 × 47 × 71 cm/.test($("#samplelist").textContent), "");
+check("meta line", /frames · [\d,.\s]+ points/.test($("#rmeta").textContent), $("#rmeta").textContent);
 check("download links", w.document.querySelectorAll("#links a").length >= 4, Array.from(w.document.querySelectorAll("#links a")).map((a) => a.getAttribute("href")).join(" "));
 check("frames strip src", /files\/frames\.jpg/.test($("#strip").getAttribute("src")), $("#strip").getAttribute("src"));
 await sleep(1500);
@@ -81,9 +86,9 @@ const input = $("#pickfile");
 Object.defineProperty(input, "files", { value: [file], configurable: true });
 input.dispatchEvent(new w.Event("change"));
 // pickfile + single video -> auto upload
-await waitFor(() => /uploading|queue|extract|reconstruct/.test($("#stagetext").textContent) || !$("#result").classList.contains("hidden") && /scaled to the given height/.test($("#rmeta").textContent), "upload started", 60000);
+await waitFor(() => /uploading|queue|wait|preparing|building|extract|reconstruct/i.test($("#stagetext").textContent) || !$("#result").classList.contains("hidden") && /scaled to the given height/.test($("#rmeta").textContent), "upload started", 60000);
 await waitFor(() => /scaled to the given height/.test($("#rmeta").textContent), "upload result", 180000);
-check("upload result uses known height", /× 71\.0/.test($("#dims").textContent), $("#dims").textContent + " | " + $("#rmeta").textContent);
+check("upload result uses known height", /× 71 cm/.test($("#dims").textContent), $("#dims").textContent + " | " + $("#rmeta").textContent);
 check("label shown", /jsdom-upload/.test($("#rmeta").textContent));
 
 // 4. QR modal

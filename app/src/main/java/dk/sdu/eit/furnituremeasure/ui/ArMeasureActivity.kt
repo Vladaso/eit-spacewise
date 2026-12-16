@@ -18,7 +18,7 @@ import com.google.ar.core.examples.java.common.samplerender.SampleRender
 import dk.sdu.eit.furnituremeasure.ar.ArRenderer
 import dk.sdu.eit.furnituremeasure.ar.ArSessionHelper
 
-class MainActivity : ComponentActivity() {
+class ArMeasureActivity : ComponentActivity() {
     private val vm: ScanViewModel by viewModels()
     private lateinit var sessionHelper: ArSessionHelper
     private lateinit var glView: GLSurfaceView

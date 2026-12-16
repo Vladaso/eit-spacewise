@@ -114,7 +114,7 @@ class ScanRepository(filesDir: File) {
         if (o.isNull(key)) null else o.optString(key).takeIf { it.isNotEmpty() }?.let { File(dir, it) }
 
     private companion object {
-        /** One lock for all instances: MainActivity and SavedScansActivity each create a repository. */
+        /** One lock for all instances: ArMeasureActivity and SavedScansActivity each create a repository. */
         val lock = Any()
     }
 

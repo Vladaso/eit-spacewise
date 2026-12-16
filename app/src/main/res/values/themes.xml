@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- SpaceWise main screen: iOS-style light background (dark mode is switched inside the app). -->
+    <style name="Theme.SpaceWise" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/sw_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+    <!-- AR measure (beta): the camera view is full screen and dark. -->
     <style name="Theme.FurniScan" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

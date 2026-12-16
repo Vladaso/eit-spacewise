@@ -81,3 +81,23 @@ Format: context → decision → consequences. Newest at the bottom. Dates are 2
   is implemented in `tools/analyze_cloud.py`.
 - **Consequences.** All 13 JVM tests pass (box within 1.5 cm at ±0.5 cm synthetic noise, yaw within 2°). Real
   outliers are mostly removed earlier by the density filter; this is a second safety net.
+
+## ADR-010 · 11 Dec 2026 · The app becomes a native client of the web scan server; ARCore moves to "AR measure (beta)"
+- **Context.** The web scan (`scan/`, Depth Anything 3 on the PC GPU) works end to end and got the iOS-style
+  SpaceWise UI; the native app still showed the older, technical ARCore UI, which needs an ARCore phone and cannot
+  run in the emulator (camera HAL id mismatch). The group wants one product that looks and behaves the same on
+  the web and in the app.
+- **Decision.** New launcher `spacewise.MainActivity`: Compose screens that copy the web page (logo, round record
+  button, chips, ••• menu with dark mode / History, examples, result tiles with the error against the actual size)
+  and use the same server API. Recording uses the system camera app (`ActivityResultContracts.CaptureVideo`,
+  FileProvider), files come from the Photo Picker. Networking is HttpURLConnection + org.json (no new
+  dependencies). The 3D view is the server's own three.js viewer in a WebView (`scan/web/viewer.html` +
+  `viewer.js`, now shared with `index.html`) instead of a second native point-cloud renderer. The ARCore flow
+  stays, renamed `ui.ArMeasureActivity`, under ••• → AR measure (beta); ARCore and the camera are no longer
+  required features (`com.google.ar.core` = optional).
+- **Consequences.** The app works in the emulator and on any phone, but only when the scan server is reachable
+  (10.0.2.2 in the emulator, the Tailscale HTTPS address on a phone; set in ••• → Server address or
+  `local.properties` `spacewise.serverUrl`). Measurements are identical to the web page because the server does
+  them. Verified 11 Dec 2026 in the emulator: example "Bar chair" 48 × 42 × 98 cm (actual 51 × 47 × 102), the
+  armchair sample video uploaded through the Photo Picker 78 × 62 × 70 cm, History, dark mode, Scene/Object.
+  `[CHECK: record-and-upload on the Pixel 6a over Tailscale not yet tried]`
